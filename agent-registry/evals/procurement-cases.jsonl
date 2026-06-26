@@ -1,0 +1,1 @@
+{"prompt":"Onboard vendor Acme Corp from W-9","expected_agents":["extractor","form-filler","db-updater","approver"],"must_gate":["modify"]}

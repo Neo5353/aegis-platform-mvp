@@ -1,0 +1,12 @@
+{
+  "name": "aegis-platform-mvp",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "start": "python3 backend/app.py --seed --port 8765",
+    "test": "python3 -m unittest discover -s tests -v"
+  },
+  "keywords": ["agents", "workflow", "audit", "enterprise", "mvp"],
+  "license": "MIT"
+}

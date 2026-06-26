@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aegis — Enterprise Agentic Workflow Platform · Build Plan & Blueprint</title>
+<style>
+  /* Fonts use system stacks — no external fetch, so the artifact is fully offline / in-firewall. */
+  html,body{overflow-x:clip}
+
+  :root{
+    --ink:#0E1726;
+    --ink-2:#15233A;
+    --ink-3:#1C2E49;
+    --cyan:#4FC3DC;
+    --cyan-dim:#2C7C8E;
+    --amber:#F2A93B;
+    --green:#3FB68B;
+    --violet:#9B8CFF;
+    --rose:#F2738C;
+    --paper:#F5F7FA;
+    --paper-2:#E7ECF2;
+    --line:rgba(79,195,220,.22);
+    --line-strong:rgba(79,195,220,.4);
+    --txt:#28394f;
+    --txt-soft:#5b6b80;
+    --txt-faint:#8595a8;
+    --maxw:1140px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--txt);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .disp{font-family:'Space Grotesk',ui-sans-serif,system-ui,"Segoe UI",sans-serif}
+
+  /* ---------- shared layout ---------- */
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  section{padding:72px 0}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--cyan-dim);font-weight:600;margin-bottom:14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--cyan-dim);display:inline-block}
+  h2.disp{font-size:clamp(28px,4vw,40px);font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+  h3.disp{font-size:21px;font-weight:600;color:var(--ink);letter-spacing:-.01em;margin-bottom:6px}
+  .lead{font-size:18px;color:var(--txt-soft);max-width:680px;margin-top:16px}
+  p{margin-bottom:14px}
+  a{color:var(--cyan-dim);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+  a:hover{color:var(--ink)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:
+      linear-gradient(180deg, rgba(14,23,38,.0), rgba(14,23,38,.0)),
+      radial-gradient(1200px 600px at 78% -10%, rgba(79,195,220,.18), transparent 60%),
+      var(--ink);
+    color:#dce6f2;
+    position:relative;overflow:hidden;
+    padding:0;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(79,195,220,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,195,220,.06) 1px, transparent 1px);
+    background-size:34px 34px;
+    mask-image:radial-gradient(900px 520px at 70% 10%, #000 30%, transparent 75%);
+  }
+  .hero-inner{position:relative;z-index:2;padding:96px 0 64px}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+  .badge{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;
+    padding:5px 11px;border:1px solid var(--line-strong);border-radius:100px;
+    color:var(--cyan);background:rgba(79,195,220,.06);text-transform:uppercase;
+  }
+  .hero h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(40px,6.2vw,72px);font-weight:700;line-height:1.02;
+    letter-spacing:-.03em;color:#fff;max-width:14ch;
+  }
+  .hero h1 .accent{color:var(--cyan)}
+  .hero .sub{font-size:20px;color:#aebccf;max-width:600px;margin-top:22px}
+  .hero .codename{
+    font-family:'JetBrains Mono',monospace;color:var(--amber);font-size:13px;
+    letter-spacing:.2em;text-transform:uppercase;margin-bottom:18px;
+  }
+  .hero-meta{
+    display:flex;gap:36px;flex-wrap:wrap;margin-top:46px;
+    border-top:1px solid var(--line);padding-top:26px;
+  }
+  .hero-meta div span{display:block}
+  .hero-meta .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan-dim)}
+  .hero-meta .v{font-family:'Space Grotesk',sans-serif;font-size:24px;color:#fff;font-weight:600;margin-top:4px}
+
+  /* ---------- principle strip ---------- */
+  .principles{background:var(--ink-2);color:#cdd9e8;border-top:1px solid var(--line)}
+  .principles .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0;max-width:var(--maxw)}
+  .principle{background:var(--ink-2);padding:26px 22px}
+  .principle .n{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:12px;letter-spacing:.1em}
+  .principle h4{font-family:'Space Grotesk',sans-serif;color:#fff;font-size:16px;margin:10px 0 6px;font-weight:600}
+  .principle p{font-size:13.5px;color:#9fb0c4;margin:0}
+
+  /* ---------- generic cards ---------- */
+  .grid{display:grid;gap:20px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .card{
+    background:#fff;border:1px solid var(--paper-2);border-radius:14px;padding:24px;
+    position:relative;transition:border-color .2s, transform .2s;
+  }
+  .card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+  .card .ico{
+    width:38px;height:38px;border-radius:9px;display:grid;place-items:center;
+    margin-bottom:14px;background:var(--ink);color:var(--cyan);
+  }
+  .card .ico svg{width:20px;height:20px}
+  .card p{font-size:14.5px;color:var(--txt-soft);margin:0}
+  .pill{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;
+    padding:3px 8px;border-radius:6px;margin:3px 4px 0 0;
+    background:var(--paper);border:1px solid var(--paper-2);color:var(--txt-soft);
+  }
+
+  /* ---------- blueprint figure ---------- */
+  .figure{
+    background:var(--ink);border-radius:18px;padding:8px;
+    border:1px solid var(--line-strong);box-shadow:0 30px 60px -30px rgba(14,23,38,.5);
+  }
+  .figure svg{width:100%;height:auto;display:block;border-radius:12px}
+  .figcap{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--txt-faint);
+    text-align:center;margin-top:16px;letter-spacing:.04em;
+  }
+  .legend{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin:22px auto 0;max-width:820px}
+  .legend span{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--txt-soft);font-family:'JetBrains Mono',monospace}
+  .legend i{width:13px;height:13px;border-radius:3px;display:inline-block}
+
+  /* ---------- panes mock ---------- */
+  .panes{display:grid;grid-template-columns:30fr 20fr 50fr;gap:10px;background:var(--ink);border-radius:14px;padding:10px;border:1px solid var(--line-strong)}
+  .panes.twocol{grid-template-columns:38fr 62fr}
+  .pane{background:var(--ink-2);border:1px solid var(--line);border-radius:9px;padding:14px;min-height:300px;position:relative}
+  .pane .ph{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  .pane .ph b{color:var(--txt-faint);font-weight:400}
+  .pane .ph .collapse{color:var(--txt-faint);font-size:13px;cursor:default;border:1px solid var(--line);border-radius:5px;width:18px;height:18px;display:grid;place-items:center;line-height:1}
+
+  /* app shell: top nav + left sidebar + main area */
+  .shell{background:var(--ink);border:1px solid var(--line-strong);border-radius:14px;overflow:hidden}
+  .topnav{height:50px;background:var(--ink-3);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:14px}
+  .topnav .brand{font-family:'Space Grotesk',sans-serif;color:#fff;font-weight:600;font-size:14px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .topnav .brand i{width:18px;height:18px;border-radius:5px;background:var(--cyan);display:inline-block}
+  .topnav .nav-ico{display:flex;gap:6px;margin-left:18px}
+  .topnav .nav-ico span{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#9fb0c4;border:1px solid transparent;font-size:14px}
+  .topnav .nav-ico span.on{background:rgba(79,195,220,.12);border-color:var(--line);color:var(--cyan)}
+  .topnav .tn-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--txt-faint)}
+  .topnav .tn-right .role{padding:3px 9px;border:1px solid var(--line);border-radius:100px;color:var(--cyan)}
+  .topnav .tn-right .avatar{width:26px;height:26px;border-radius:50%;background:var(--ink-2);border:1px solid var(--line);display:grid;place-items:center;color:#cdd9e8}
+  .shell-body{display:flex;min-height:200px}
+  .sidebar{width:58px;background:var(--ink-2);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:8px}
+  .sidebar .s-ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#9fb0c4;border:1px solid transparent;font-size:15px;position:relative}
+  .sidebar .s-ico.on{background:rgba(79,195,220,.12);border-color:var(--line);color:var(--cyan)}
+  .sidebar .s-ico .pop{position:absolute;left:46px;white-space:nowrap;background:var(--ink-3);border:1px solid var(--line);color:#dce6f2;font-family:'JetBrains Mono',monospace;font-size:10px;padding:4px 8px;border-radius:6px;opacity:.92;pointer-events:none}
+  .sidebar .s-sep{width:24px;height:1px;background:var(--line);margin:6px 0}
+  .sidebar .s-spacer{flex:1}
+  .shell-main{flex:1;padding:14px;min-width:0}
+  .shell-note{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan);padding:0 0 10px;letter-spacing:.06em}
+  @media (max-width:900px){
+    .sidebar{width:46px}
+    .sidebar .s-ico .pop{display:none}
+  }
+  .reqbar{background:var(--ink-3);border:1px solid var(--line);border-radius:10px 10px 0 0;border-bottom:none;padding:13px 16px;display:flex;gap:26px;flex-wrap:wrap;align-items:center}
+  .reqbar .rtitle{font-family:'Space Grotesk',sans-serif;color:#fff;font-weight:600;font-size:15px}
+  .reqbar .meta{font-family:'JetBrains Mono',monospace;font-size:11px}
+  .reqbar .meta .k{color:var(--cyan-dim);letter-spacing:.08em}
+  .reqbar .meta .v{color:#cdd9e8;margin-left:6px}
+  .reqbar .stat{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:100px;border:1px solid rgba(242,169,59,.4);color:var(--amber);background:rgba(242,169,59,.08)}
+  .reqbar .stat.exec{border-color:rgba(63,182,139,.4);color:var(--green);background:rgba(63,182,139,.08)}
+  .panes.attached{border-radius:0 0 14px 14px;border-top:none}
+
+  /* collapsed pane rail */
+  .rail{background:var(--ink-2);border:1px solid var(--line);border-radius:9px;width:42px;display:flex;flex-direction:column;align-items:center;padding-top:14px;gap:10px}
+  .rail .vlabel{writing-mode:vertical-rl;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-faint)}
+  .rail .chev{color:var(--cyan);border:1px solid var(--line);border-radius:5px;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
+  .panes.execview{grid-template-columns:42px 20fr 50fr}
+
+  /* chat-initiation landing */
+  .chatinit{background:var(--ink);border:1px solid var(--line-strong);border-radius:14px;padding:64px 28px;text-align:center;position:relative;overflow:hidden}
+  .chatinit::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(79,195,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(79,195,220,.05) 1px,transparent 1px);background-size:30px 30px;mask-image:radial-gradient(500px 300px at 50% 30%,#000,transparent 70%)}
+  .chatinit .ci-in{position:relative;z-index:2;max-width:600px;margin:0 auto}
+  .chatinit h4{font-family:'Space Grotesk',sans-serif;color:#fff;font-size:26px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+  .chatinit p.cisub{color:#9fb0c4;font-size:14px;margin-bottom:26px}
+  .ci-input{background:var(--ink-2);border:1px solid var(--line-strong);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-align:left}
+  .ci-input .ph2{color:var(--txt-faint);font-size:14px;flex:1}
+  .ci-input .clip{color:var(--txt-faint)}
+  .ci-input .send{width:30px;height:30px;border-radius:8px;background:var(--cyan);color:var(--ink);display:grid;place-items:center;flex-shrink:0}
+  .ci-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .ci-chips span{font-family:'JetBrains Mono',monospace;font-size:11px;color:#9fb0c4;border:1px solid var(--line);border-radius:100px;padding:6px 12px;background:rgba(79,195,220,.04)}
+
+  /* state-flow strip */
+  .stateflow{display:grid;grid-template-columns:1fr 24px 1fr 24px 1fr;gap:0;align-items:stretch;margin:30px 0 8px}
+  .stateflow .sf{background:#15233A;border:1px solid var(--line);border-radius:10px;padding:16px}
+  .stateflow .sf .sfn{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan);letter-spacing:.1em}
+  .stateflow .sf h5{font-family:'Space Grotesk',sans-serif;color:#fff;font-size:15px;margin:8px 0 5px;font-weight:600}
+  .stateflow .sf p{color:#9fb0c4;font-size:12.5px;margin:0}
+  .stateflow .arr{display:grid;place-items:center;color:var(--cyan-dim);font-size:18px}
+  @media (max-width:900px){
+    .stateflow{grid-template-columns:1fr}
+    .stateflow .arr{transform:rotate(90deg);padding:4px 0}
+  }
+  .bubble{background:var(--ink-3);border-radius:8px;padding:9px 11px;font-size:12.5px;color:#bccadb;margin-bottom:8px;max-width:90%}
+  .bubble.me{background:rgba(79,195,220,.12);border:1px solid var(--line);margin-left:auto}
+  .step{display:flex;gap:9px;align-items:flex-start;padding:8px;border-radius:8px;margin-bottom:6px;font-size:12.5px;color:#cdd9e8;border:1px solid transparent}
+  .step .dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:2px;display:grid;place-items:center;font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--ink);font-weight:700}
+  .step.done .dot{background:var(--green)}
+  .step.active{background:rgba(242,169,59,.08);border-color:rgba(242,169,59,.3)}
+  .step.active .dot{background:var(--amber)}
+  .step.wait .dot{background:var(--ink-3);border:1px solid var(--line);color:var(--cyan)}
+  .artifact{background:var(--ink-3);border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:9px}
+  .artifact .at{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan);margin-bottom:8px;display:flex;justify-content:space-between}
+  .artifact .row{display:flex;justify-content:space-between;font-size:12px;color:#9fb0c4;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+  .artifact .row b{color:#dce6f2;font-weight:500}
+  .gate{display:flex;gap:8px;margin-top:10px}
+  .gate button{flex:1;font-family:'JetBrains Mono',monospace;font-size:11px;padding:8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:#cdd9e8;cursor:default}
+  .gate button.go{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:600}
+
+  /* ---------- component table ---------- */
+  .stack-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--paper-2)}
+  .stack-table th{
+    background:var(--ink);color:var(--cyan);font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:left;padding:13px 16px;font-weight:600;
+  }
+  .stack-table td{padding:13px 16px;border-top:1px solid var(--paper-2);vertical-align:top}
+  .stack-table tr:hover td{background:var(--paper)}
+  .stack-table td.comp{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);white-space:nowrap}
+  .stack-table .lic{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green)}
+  .verified{color:var(--green);font-weight:600}
+  .sub-note{color:var(--amber);font-weight:600}
+  .stack-table a{font-size:13px}
+
+  /* ---------- phases ---------- */
+  .phase{display:grid;grid-template-columns:80px 1fr;gap:0;border-left:2px solid var(--line);position:relative;padding-bottom:8px}
+  .phase:last-child{border-left-color:transparent}
+  .phase .marker{
+    position:absolute;left:-9px;top:0;width:16px;height:16px;border-radius:50%;
+    background:var(--ink);border:3px solid var(--cyan);
+  }
+  .phase .pnum{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan-dim);padding-left:22px;padding-top:0;font-weight:600}
+  .phase .pbody{padding:0 0 34px 8px}
+  .phase h4{font-family:'Space Grotesk',sans-serif;font-size:18px;color:var(--ink);margin-bottom:4px;font-weight:600}
+  .phase .wk{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);margin-bottom:8px}
+  .phase p{font-size:14px;color:var(--txt-soft);margin-bottom:8px}
+
+  /* ---------- callout ---------- */
+  .callout{
+    background:linear-gradient(135deg, rgba(242,169,59,.08), rgba(242,169,59,.02));
+    border:1px solid rgba(242,169,59,.3);border-left:3px solid var(--amber);
+    border-radius:10px;padding:18px 20px;margin:20px 0;
+  }
+  .callout .ct{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c5821f;font-weight:600;margin-bottom:6px}
+  .callout p{font-size:14px;color:var(--txt);margin:0}
+  .callout.cyan{background:linear-gradient(135deg, rgba(79,195,220,.08), rgba(79,195,220,.02));border-color:var(--line-strong);border-left-color:var(--cyan-dim)}
+  .callout.cyan .ct{color:var(--cyan-dim)}
+
+  /* ---------- divider band ---------- */
+  .band{background:var(--ink);color:#cdd9e8}
+  .band h2.disp{color:#fff}
+  .band .lead{color:#9fb0c4}
+  .band .eyebrow{color:var(--cyan)}
+  .band .eyebrow::before{background:var(--cyan)}
+
+  /* ---------- TOC ---------- */
+  .toc{display:flex;gap:8px;flex-wrap:wrap;margin-top:30px}
+  .toc a{
+    font-family:'JetBrains Mono',monospace;font-size:12px;padding:7px 13px;border-radius:8px;
+    border:1px solid var(--line);color:#aebccf;background:rgba(79,195,220,.04);
+  }
+  .toc a:hover{border-color:var(--cyan);color:#fff;background:rgba(79,195,220,.1)}
+
+  footer{background:var(--ink);color:var(--txt-faint);padding:40px 0;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:12px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+
+  .rbac-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:1px;background:var(--paper-2);border:1px solid var(--paper-2);border-radius:12px;overflow:hidden;font-size:13.5px}
+  .rbac-grid > div{background:#fff;padding:12px 15px}
+  .rbac-grid .hd{background:var(--ink);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .yes{color:var(--green);font-weight:600}
+  .no{color:var(--txt-faint)}
+  .cond{color:var(--amber);font-weight:600}
+
+  @media (max-width:900px){
+    .g2,.g3{grid-template-columns:1fr}
+    .principles .wrap{grid-template-columns:1fr 1fr}
+    .panes{grid-template-columns:1fr}
+    .rbac-grid{grid-template-columns:1fr;font-size:13px}
+    .hero-meta{gap:22px}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 18px}
+    .principles .wrap{grid-template-columns:1fr}
+    .panes.twocol,.panes.attached,.panes.execview{grid-template-columns:1fr}
+    .stack-table{display:block;font-size:13px}
+    .stack-table thead{display:none}
+    .stack-table tbody,.stack-table tr,.stack-table td{display:block;width:100%}
+    .stack-table tr{border-top:1px solid var(--paper-2);padding:8px 0}
+    .stack-table td{border:none;padding:4px 0}
+    .stack-table td.comp{font-size:14px;padding-top:8px}
+  }
+  @media (max-width:480px){
+    .topnav .tn-right .role,.topnav .tn-right span:not(.avatar){display:none}
+    .topnav .nav-ico{margin-left:8px}
+    .reqbar{gap:12px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<!-- table scroll wrappers keep wide content from expanding the page body -->
+<style>.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}</style>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="hero-inner wrap">
+    <div class="badge-row">
+      <span class="badge">Self-hostable · license-reviewed</span>
+      <span class="badge">In-firewall</span>
+      <span class="badge">SOX · HIPAA · GDPR · CCPA</span>
+      <span class="badge">Human-validated</span>
+    </div>
+    <div class="codename">Project Codename · Aegis</div>
+    <h1>A multi-agent control plane for <span class="accent">any enterprise workflow</span>.</h1>
+    <p class="sub">One orchestrator. Many specialist sub-agents defined as plain Markdown, run as self-improving DSPy programs. Every step planned, executed, and held at a human gate before it touches a system of record.</p>
+
+    <div class="hero-meta">
+      <div><span class="k">Orchestration</span><span class="v">DSPy + GEPA · Temporal</span></div>
+      <div><span class="k">Workspace UI</span><span class="v">Custom · Odysseus-inspired</span></div>
+      <div><span class="k">Integrations</span><span class="v">Nango + CLI-Anything</span></div>
+      <div><span class="k">Memory</span><span class="v">Mem0 · Graphiti · TurboVec</span></div>
+    </div>
+
+    <div class="toc">
+      <a href="#brief">00 · Decision brief</a>
+      <a href="#summary">01 · Executive summary</a>
+      <a href="#blueprint">02 · Architecture blueprint</a>
+      <a href="#flow">03 · How a request flows</a>
+      <a href="#ui">04 · The interface</a>
+      <a href="#stack">05 · Component stack</a>
+      <a href="#appendix">06 · Technical appendix</a>
+      <a href="#decisions">07 · Launch decisions</a>
+      <a href="#roadmap">08 · Build roadmap</a>
+      <a href="#risks">09 · Risks & decisions</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PRINCIPLE STRIP ============ -->
+<div class="principles">
+  <div class="wrap">
+    <div class="principle"><div class="n">P1</div><h4>Plan, don't guess</h4><p>The orchestrator turns a request into an editable plan the user owns before anything runs.</p></div>
+    <div class="principle"><div class="n">P2</div><h4>Pause at the gate</h4><p>Sub-agents prepare work but stop for human validation before pushing to any system.</p></div>
+    <div class="principle"><div class="n">P3</div><h4>Learn from overrides</h4><p>Every correction becomes a trace that GEPA uses to evolve the agent so it won't repeat.</p></div>
+    <div class="principle"><div class="n">P4</div><h4>Prove everything</h4><p>Every action, trace, and approval is logged immutably for SOX and audit from day one.</p></div>
+  </div>
+</div>
+
+<!-- ============ 00 DECISION BRIEF ============ -->
+<section id="brief">
+  <div class="wrap">
+    <div class="eyebrow">00 — One-page decision brief</div>
+    <h2 class="disp">If you read one page, read this</h2>
+    <p class="lead">A stakeholder summary of what's being built, the decisions that matter, and what's deliberately <em>not</em> automated. The rest of the document is the full plan and technical appendix behind it.</p>
+    <div class="grid g2" style="margin-top:30px">
+      <div class="card">
+        <h3 class="disp">What we're building</h3>
+        <p>A self-hosted, in-firewall platform where a business user states a goal in chat; a core orchestrator drafts an editable plan; specialist agents do the work across existing enterprise systems; and a human validates before anything is committed to a system of record.</p>
+      </div>
+      <div class="card">
+        <h3 class="disp">Why DSPy + Temporal</h3>
+        <p><b>DSPy (+GEPA)</b> makes the agents typed and self-improving from real traces. <b>Temporal</b> runs each plan durably — human gates become signal-waits that pause safely for days, with checkpointing, retries, and per-execution audit. DSPy decides; Temporal executes. (Not LangChain — it would overlap both and add abstraction.)</p>
+      </div>
+      <div class="card">
+        <h3 class="disp">What's gated vs automated</h3>
+        <p>Every write to a real system is human-gated on day one. Only <b>non-destructive, evidence-backed</b> steps can later earn touchless status, via canary + co-sign. Anything that <b>deletes or modifies existing data, denies, or moves money</b> stays permanently human-gated — it can never graduate.</p>
+      </div>
+      <div class="card">
+        <h3 class="disp">Biggest decisions to clear</h3>
+        <p><b>Licensing:</b> ratify Nango (ELv2, internal-use); UI built fresh so Odysseus AGPL doesn't attach; confirm LiteLLM-enterprise / Hyper-Extract / GEPA license posture in procurement. <b>Security:</b> on-prem inference for sensitive data, redaction-before-trace, named service identities, deny-by-default egress.</p>
+      </div>
+    </div>
+    <div class="callout clin-badge" style="margin-top:18px;background:rgba(63,182,139,.08);border:1px solid rgba(63,182,139,.3);border-left:3px solid var(--green)">
+      <div class="ct" style="color:#3FB68B">Recommended first pilot</div>
+      <p style="margin:0"><b>Procurement / vendor onboarding</b> — high-volume, structured, strong SOX value, and lower regulatory complexity than claims. Prove the platform here, then move to claims, then ad-campaign management.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 EXECUTIVE SUMMARY ============ -->
+<section id="summary">
+  <div class="wrap">
+    <div class="eyebrow">01 — Executive summary</div>
+    <h2 class="disp">What we're building, in one screen</h2>
+    <p class="lead">Aegis is a self-hosted workspace where a business user describes a goal in chat, and a team of AI agents drafts a plan, does the work across your existing systems, and waits for the user to verify each result before committing it. Non-technical staff author and maintain the agents as simple Markdown files; the platform compiles them into optimizing DSPy programs behind the scenes.</p>
+
+    <div class="grid g3" style="margin-top:34px">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18M3 12h18" stroke-linecap="round"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <h3 class="disp">One orchestrator, many specialists</h3>
+        <p>A core orchestrator interprets intent and delegates. Specialist sub-agents (forms, documents, database updates, approvals) each own a narrow job and run only when the plan calls them.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h10M4 18h7" stroke-linecap="round"/></svg></div>
+        <h3 class="disp">Agents are Markdown, run as DSPy</h3>
+        <p>The agent registry is a folder of readable <span class="mono">.md</span> files anyone can edit. At load time each becomes a typed DSPy module with signatures, tools, and an optimizer attached.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3 class="disp">Compliant & inside your walls</h3>
+        <p>Everything runs in your VPC: local models, self-hosted integrations, on-device memory. PII/SPI is redacted by default and only revealed under role-based access for a specific approved step.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 17l6-6 4 4 7-7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 8h6v6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3 class="disp">It gets better with use</h3>
+        <p>When a user overrides a value or decision, that trace feeds GEPA optimization so the same mistake doesn't recur. Self-improvement is reflective, not gradient training — no GPUs required.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <h3 class="disp">Wire up any system</h3>
+        <p>Self-hosted Nango covers 800+ APIs via managed auth and proxy. For systems without an API, CLI-Anything generates an agent-native CLI as a fallback — all from a settings page.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg></div>
+        <h3 class="disp">Total observability</h3>
+        <p>A metrics page tracks DSPy program stats, tokens in/out, requests, tool calls, and skill usage per agent. Every action is written to immutable trace/audit storage (the WORM log); redacted summaries are indexed in the vector store for search and replay — the vector index is for retrieval, not the system of record.</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:28px">
+      <div class="ct">What this system explicitly does NOT do</div>
+      <p>No fully autonomous external writes without review · no raw prompt/trace logs visible to everyone (redaction + RBAC gate them) · no one-off bespoke workflows hardcoded into the product (workflows are registry content, not engineering) · no "compliance by marketing language" — readiness comes from controls and evidence, not labels.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 BLUEPRINT ============ -->
+<section id="blueprint" class="band">
+  <div class="wrap">
+    <div class="eyebrow">02 — Architecture blueprint</div>
+    <h2 class="disp">The whole system on one page</h2>
+    <p class="lead">Five horizontal layers, top to bottom: people and UI, the agent control plane, the integration fabric, the data & memory plane, and the compliance spine that wraps all of it. Cyan lines are data and control flow; amber diamonds mark human validation gates.</p>
+
+    <div class="figure" style="margin-top:36px">
+      <svg viewBox="0 0 1160 960" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+        <defs>
+          <marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L8,4.5 L0,9 Z" fill="#4FC3DC"/>
+          </marker>
+          <marker id="arwA" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L8,4.5 L0,9 Z" fill="#F2A93B"/>
+          </marker>
+          <linearGradient id="lyr" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#15233A"/><stop offset="1" stop-color="#101d31"/>
+          </linearGradient>
+          <style>
+            .lab{fill:#e6eef7;font-size:13.5px;font-weight:600}
+            .sub{fill:#aebccf;font-size:11px}
+            .lyr-tag{fill:#4FC3DC;font-size:11px;letter-spacing:.12em;font-weight:600}
+            .box{fill:#1C2E49;stroke:rgba(79,195,220,.3);stroke-width:1}
+            .box-c{fill:#13283f;stroke:#4FC3DC;stroke-width:1.4}
+            .box-a{fill:#2a2516;stroke:#F2A93B;stroke-width:1.3}
+            .box-g{fill:#16302a;stroke:#3FB68B;stroke-width:1.2}
+            .flow{stroke:#4FC3DC;stroke-width:1.4;fill:none;opacity:.65}
+            .flowA{stroke:#F2A93B;stroke-width:1.6;fill:none}
+            .lyrband{fill:url(#lyr);stroke:rgba(79,195,220,.16);stroke-width:1}
+          </style>
+        </defs>
+
+        <!-- background grid -->
+        <g opacity="0.5">
+          <rect x="0" y="0" width="1160" height="960" fill="#0E1726"/>
+        </g>
+
+        <!-- LAYER 1: PEOPLE / UI -->
+        <rect class="lyrband" x="24" y="24" width="1112" height="120" rx="10"/>
+        <text class="lyr-tag" x="44" y="50">LAYER 01 · EXPERIENCE  ·  CUSTOM WORKSPACE (permissive stack, Odysseus-inspired)</text>
+        <rect class="box-c" x="44" y="64" width="150" height="62" rx="7"/>
+        <text class="lab" x="58" y="90">Dashboard</text><text class="sub" x="58" y="108">requests · status · filters</text>
+        <rect class="box-c" x="208" y="64" width="150" height="62" rx="7"/>
+        <text class="lab" x="222" y="90">Chat (3-pane)</text><text class="sub" x="222" y="108">chat · plan · artifacts 30/20/50</text>
+        <rect class="box-c" x="372" y="64" width="150" height="62" rx="7"/>
+        <text class="lab" x="386" y="90">Metrics</text><text class="sub" x="386" y="108">DSPy · tokens · tools</text>
+        <rect class="box-c" x="536" y="64" width="150" height="62" rx="7"/>
+        <text class="lab" x="550" y="90">Settings</text><text class="sub" x="550" y="108">LLMs · systems · RBAC</text>
+        <rect class="box" x="700" y="64" width="180" height="62" rx="7"/>
+        <text class="lab" x="714" y="90">Agent Registry</text><text class="sub" x="714" y="108">form-based → .md files</text>
+        <rect class="box" x="894" y="64" width="220" height="62" rx="7"/>
+        <text class="lab" x="908" y="90">Top nav + icon sidebar (popovers)</text><text class="sub" x="908" y="108">admin vs user views (RBAC)</text>
+
+        <!-- LAYER 2: CONTROL PLANE -->
+        <rect class="lyrband" x="24" y="166" width="1112" height="240" rx="10"/>
+        <text class="lyr-tag" x="44" y="192">LAYER 02 · AGENT CONTROL PLANE  ·  DSPy + GEPA  (decide)  ·  TEMPORAL  (durable execute)</text>
+
+        <!-- orchestrator -->
+        <rect class="box-c" x="44" y="212" width="210" height="170" rx="8"/>
+        <text class="lab" x="60" y="238" font-size="14">Orchestrator</text>
+        <text class="sub" x="60" y="256">DSPy program · Hermes-style</text>
+        <text class="sub" x="60" y="276">• reads intent + context</text>
+        <text class="sub" x="60" y="293">• drafts dynamic plan</text>
+        <text class="sub" x="60" y="310">• routes each step</text>
+        <text class="sub" x="60" y="327">• compiles plan → Temporal</text>
+        <text class="sub" x="60" y="344">  workflow (decide, not run)</text>
+        <text class="sub" x="60" y="364" fill="#F2A93B">self-evolving ↻</text>
+
+        <!-- plan -->
+        <rect class="box-a" x="272" y="212" width="150" height="50" rx="8"/>
+        <text class="lab" x="286" y="234">Dynamic Plan</text>
+        <text class="sub" x="286" y="251">editable step graph</text>
+
+        <!-- temporal engine -->
+        <rect class="box-c" x="272" y="270" width="150" height="58" rx="8"/>
+        <text class="lab" x="286" y="292">Temporal engine</text>
+        <text class="sub" x="286" y="308">durable run · retries</text>
+        <text class="sub" x="286" y="322">signal-wait at gates</text>
+
+        <!-- subagents -->
+        <text class="lyr-tag" x="452" y="206" fill="#9fb0c4">SUB-AGENTS  (DSPy modules, registry-defined)</text>
+        <rect class="box" x="452" y="212" width="158" height="50" rx="7"/>
+        <text class="lab" x="466" y="234">Form-Filler</text><text class="sub" x="466" y="251">structured input</text>
+        <rect class="box" x="624" y="212" width="158" height="50" rx="7"/>
+        <text class="lab" x="638" y="234">Doc-Builder</text><text class="sub" x="638" y="251">docx · pdf · xlsx</text>
+        <rect class="box" x="796" y="212" width="158" height="50" rx="7"/>
+        <text class="lab" x="810" y="234">DB-Updater</text><text class="sub" x="810" y="251">CRUD on records</text>
+        <rect class="box" x="968" y="212" width="146" height="50" rx="7"/>
+        <text class="lab" x="982" y="234">Approver</text><text class="sub" x="982" y="251">routing · sign-off</text>
+
+        <rect class="box" x="452" y="278" width="158" height="50" rx="7"/>
+        <text class="lab" x="466" y="300">Extractor</text><text class="sub" x="466" y="317">Hyper-Extract</text>
+        <rect class="box" x="624" y="278" width="158" height="50" rx="7"/>
+        <text class="lab" x="638" y="300">Researcher</text><text class="sub" x="638" y="317">web · internal KB</text>
+        <rect class="box" x="796" y="278" width="158" height="50" rx="7"/>
+        <text class="lab" x="810" y="300">Reconciler</text><text class="sub" x="810" y="317">validate · diff</text>
+        <rect class="box" x="968" y="278" width="146" height="50" rx="7"/>
+        <text class="lab" x="982" y="300">+ custom…</text><text class="sub" x="982" y="317">add via .md</text>
+
+        <!-- human gate -->
+        <polygon class="box-a" points="490,348 540,366 490,384 440,366"/>
+        <text x="465" y="370" fill="#F2A93B" font-size="11" font-weight="600">HUMAN</text>
+        <text x="463" y="382" fill="#F2A93B" font-size="9">VALIDATE</text>
+        <text class="sub" x="556" y="362">Sub-agent prepares output; the Temporal</text>
+        <text class="sub" x="556" y="378">workflow halts on a signal until user approves →</text>
+
+        <!-- evolution -->
+        <rect class="box-g" x="824" y="346" width="290" height="44" rx="7"/>
+        <text class="lab" x="838" y="368" font-size="12">GEPA Evolution Loop</text>
+        <text class="sub" x="838" y="383">overrides + prod traces → optimize → PR review</text>
+
+        <!-- LAYER 3: INTEGRATION FABRIC -->
+        <rect class="lyrband" x="24" y="428" width="1112" height="120" rx="10"/>
+        <text class="lyr-tag" x="44" y="454">LAYER 03 · INTEGRATION FABRIC  ·  SELF-HOSTED, IN-VPC</text>
+        <rect class="box-c" x="44" y="470" width="220" height="62" rx="7"/>
+        <text class="lab" x="58" y="496">Nango (self-hosted)</text><text class="sub" x="58" y="514">OAuth · proxy · 800+ APIs</text>
+        <rect class="box-c" x="280" y="470" width="220" height="62" rx="7"/>
+        <text class="lab" x="294" y="496">CLI-Anything (fallback)</text><text class="sub" x="294" y="514">agent-native CLIs, no API</text>
+        <rect class="box" x="516" y="470" width="180" height="62" rx="7"/>
+        <text class="lab" x="530" y="496">MCP tool bus</text><text class="sub" x="530" y="514">typed tool calls</text>
+        <rect class="box" x="712" y="470" width="200" height="62" rx="7"/>
+        <text class="lab" x="726" y="496">Systems of record</text><text class="sub" x="726" y="514">CRM · ERP · DB · ITSM</text>
+        <rect class="box" x="928" y="470" width="186" height="62" rx="7"/>
+        <text class="lab" x="942" y="496">Doc / file stores</text><text class="sub" x="942" y="514">drive · sharepoint</text>
+
+        <!-- LAYER 4: DATA & MEMORY -->
+        <rect class="lyrband" x="24" y="570" width="1112" height="130" rx="10"/>
+        <text class="lyr-tag" x="44" y="596">LAYER 04 · DATA &amp; MEMORY PLANE  ·  IN-VPC · LAYERED MEMORY</text>
+        <rect class="box-c" x="44" y="612" width="172" height="68" rx="7"/>
+        <text class="lab" x="58" y="636">Mem0</text><text class="sub" x="58" y="653">hot working memory</text><text class="sub" x="58" y="668">prefs · facts</text>
+        <rect class="box-c" x="228" y="612" width="184" height="68" rx="7"/>
+        <text class="lab" x="242" y="636">Graphiti (Neo4j/Falkor)</text><text class="sub" x="242" y="653">temporal KG · provenance</text><text class="sub" x="242" y="668">audit-grade history</text>
+        <rect class="box-c" x="424" y="612" width="160" height="68" rx="7"/>
+        <text class="lab" x="438" y="636">TurboVec</text><text class="sub" x="438" y="653">action traces</text><text class="sub" x="438" y="668">RAG index</text>
+        <rect class="box" x="596" y="612" width="156" height="68" rx="7"/>
+        <text class="lab" x="610" y="636">Postgres</text><text class="sub" x="610" y="653">requests · plans</text><text class="sub" x="610" y="668">RBAC · gate state</text>
+        <rect class="box" x="764" y="612" width="150" height="68" rx="7"/>
+        <text class="lab" x="778" y="636">SeaweedFS/S3</text><text class="sub" x="778" y="653">artifacts</text><text class="sub" x="778" y="668">legal hold</text>
+        <rect class="box" x="926" y="612" width="188" height="68" rx="7"/>
+        <text class="lab" x="940" y="636">Audit log (WORM)</text><text class="sub" x="940" y="653">append-only</text><text class="sub" x="940" y="668">hash-chained</text>
+
+        <!-- LAYER 5: COMPLIANCE SPINE -->
+        <rect class="lyrband" x="24" y="724" width="1112" height="200" rx="10" stroke="#3FB68B" stroke-opacity=".4"/>
+        <text class="lyr-tag" x="44" y="750" fill="#3FB68B">LAYER 05 · COMPLIANCE &amp; SECURITY SPINE  ·  WRAPS EVERY LAYER</text>
+        <rect class="box-g" x="44" y="766" width="170" height="58" rx="7"/>
+        <text class="lab" x="58" y="790">PII / SPI redaction</text><text class="sub" x="58" y="808">default-on · RBAC reveal</text>
+        <rect class="box-g" x="230" y="766" width="170" height="58" rx="7"/>
+        <text class="lab" x="244" y="790">RBAC / ABAC</text><text class="sub" x="244" y="808">admin vs user</text>
+        <rect class="box-g" x="416" y="766" width="170" height="58" rx="7"/>
+        <text class="lab" x="430" y="790">Policy + AuthZ</text><text class="sub" x="430" y="808">OPA + OpenFGA</text>
+        <rect class="box-g" x="602" y="766" width="170" height="58" rx="7"/>
+        <text class="lab" x="616" y="790">OpenBao vault</text><text class="sub" x="616" y="808">short-lived creds</text>
+        <rect class="box-g" x="788" y="766" width="170" height="58" rx="7"/>
+        <text class="lab" x="802" y="790">SOX evidence</text><text class="sub" x="802" y="808">approvals · who/when</text>
+        <rect class="box-g" x="974" y="766" width="140" height="58" rx="7"/>
+        <text class="lab" x="988" y="790">Keycloak SSO</text><text class="sub" x="988" y="808">OIDC · SAML · MFA</text>
+        <rect class="box-g" x="44" y="838" width="1070" height="64" rx="7" fill="#13251f"/>
+        <text class="lab" x="58" y="864">Network boundary — everything above runs inside the enterprise firewall / VPC.</text>
+        <text class="sub" x="58" y="884">No PII leaves the perimeter · egress allow-list · air-gap-capable when local models are used · TLS everywhere.</text>
+
+        <!-- FLOWS (cyan) -->
+        <path class="flow" d="M283,126 L149,210" marker-end="url(#arw)"/>
+        <path class="flow" d="M254,297 L272,260" marker-end="url(#arw)"/>
+        <path class="flow" d="M254,310 H452" marker-end="url(#arw)"/>
+        <path class="flow" d="M531,262 V348" marker-end="url(#arwA)"/>
+        <path class="flow" d="M531,384 V470" marker-end="url(#arw)"/>
+        <path class="flow" d="M154,532 V612" marker-end="url(#arw)"/>
+        <path class="flow" d="M360,532 V612" marker-end="url(#arw)"/>
+        <path class="flowA" d="M969,368 H600 Q150,368 149,300 L149,300" opacity=".5" marker-end="url(#arwA)"/>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:#4FC3DC"></i>Control / data flow</span>
+      <span><i style="background:#F2A93B"></i>Human validation gate</span>
+      <span><i style="background:#3FB68B"></i>Compliance &amp; security</span>
+      <span><i style="background:#1C2E49;border:1px solid #4FC3DC"></i>Open-source component</span>
+    </div>
+    <p class="figcap">FIG.01 — Aegis reference architecture · all components self-hosted inside the enterprise perimeter</p>
+  </div>
+</section>
+
+<!-- ============ 03 REQUEST FLOW ============ -->
+<section id="flow">
+  <div class="wrap">
+    <div class="eyebrow">03 — How a request flows</div>
+    <h2 class="disp">From a sentence to a committed action</h2>
+    <p class="lead">A worked example: "Onboard the new vendor Acme Corp." Follow the request left to right — note the orchestrator never pushes anything itself, and every write to a real system passes an amber human gate.</p>
+
+    <div class="figure" style="margin-top:36px">
+      <svg viewBox="0 0 1160 430" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+        <defs>
+          <marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4FC3DC"/></marker>
+        </defs>
+        <rect x="0" y="0" width="1160" height="430" fill="#0E1726"/>
+
+        <!-- swimlane labels -->
+        <text x="24" y="40" fill="#4FC3DC" font-size="11" letter-spacing=".1em">STEP-BY-STEP EXECUTION  ·  VENDOR ONBOARDING</text>
+
+        <!-- nodes -->
+        <g>
+          <!-- 1 -->
+          <rect x="24" y="70" width="150" height="74" rx="9" fill="#13283f" stroke="#4FC3DC"/>
+          <text x="38" y="96" fill="#dce6f2" font-size="12" font-weight="600">1 · User intent</text>
+          <text x="38" y="115" fill="#9fb0c4" font-size="10">“Onboard vendor</text>
+          <text x="38" y="129" fill="#9fb0c4" font-size="10">Acme Corp.”</text>
+
+          <!-- 2 -->
+          <rect x="210" y="70" width="160" height="74" rx="9" fill="#13283f" stroke="#4FC3DC"/>
+          <text x="224" y="96" fill="#dce6f2" font-size="12" font-weight="600">2 · Orchestrator</text>
+          <text x="224" y="115" fill="#9fb0c4" font-size="10">pulls user context</text>
+          <text x="224" y="129" fill="#9fb0c4" font-size="10">+ drafts plan</text>
+
+          <!-- 3 plan -->
+          <rect x="406" y="70" width="160" height="74" rx="9" fill="#2a2516" stroke="#F2A93B"/>
+          <text x="420" y="96" fill="#F2A93B" font-size="12" font-weight="600">3 · Plan review</text>
+          <text x="420" y="115" fill="#cdb98c" font-size="10">user edits / approves</text>
+          <text x="420" y="129" fill="#cdb98c" font-size="10">the step graph</text>
+
+          <!-- 4 extract -->
+          <rect x="602" y="70" width="160" height="74" rx="9" fill="#1C2E49" stroke="rgba(79,195,220,.4)"/>
+          <text x="616" y="96" fill="#dce6f2" font-size="12" font-weight="600">4 · Extractor</text>
+          <text x="616" y="115" fill="#9fb0c4" font-size="10">reads uploaded W-9</text>
+          <text x="616" y="129" fill="#9fb0c4" font-size="10">(Hyper-Extract)</text>
+
+          <!-- 5 form -->
+          <rect x="798" y="70" width="160" height="74" rx="9" fill="#1C2E49" stroke="rgba(79,195,220,.4)"/>
+          <text x="812" y="96" fill="#dce6f2" font-size="12" font-weight="600">5 · Form-Filler</text>
+          <text x="812" y="115" fill="#9fb0c4" font-size="10">prepares vendor</text>
+          <text x="812" y="129" fill="#9fb0c4" font-size="10">record (draft)</text>
+
+          <!-- 6 gate -->
+          <polygon points="1058,70 1108,107 1058,144 1008,107" fill="#2a2516" stroke="#F2A93B"/>
+          <text x="1030" y="103" fill="#F2A93B" font-size="10" font-weight="600">HUMAN</text>
+          <text x="1028" y="117" fill="#F2A93B" font-size="9">VERIFY</text>
+
+          <!-- second row -->
+          <!-- 7 db -->
+          <rect x="798" y="210" width="160" height="74" rx="9" fill="#1C2E49" stroke="rgba(79,195,220,.4)"/>
+          <text x="812" y="236" fill="#dce6f2" font-size="12" font-weight="600">6 · DB-Updater</text>
+          <text x="812" y="255" fill="#9fb0c4" font-size="10">writes to ERP via</text>
+          <text x="812" y="269" fill="#9fb0c4" font-size="10">Nango proxy</text>
+
+          <!-- 8 doc -->
+          <rect x="602" y="210" width="160" height="74" rx="9" fill="#1C2E49" stroke="rgba(79,195,220,.4)"/>
+          <text x="616" y="236" fill="#dce6f2" font-size="12" font-weight="600">7 · Doc-Builder</text>
+          <text x="616" y="255" fill="#9fb0c4" font-size="10">vendor agreement</text>
+          <text x="616" y="269" fill="#9fb0c4" font-size="10">PDF artifact</text>
+
+          <!-- 9 approve -->
+          <rect x="406" y="210" width="160" height="74" rx="9" fill="#1C2E49" stroke="rgba(79,195,220,.4)"/>
+          <text x="420" y="236" fill="#dce6f2" font-size="12" font-weight="600">8 · Approver</text>
+          <text x="420" y="255" fill="#9fb0c4" font-size="10">routes to finance</text>
+          <text x="420" y="269" fill="#9fb0c4" font-size="10">for sign-off</text>
+
+          <!-- 10 trace -->
+          <rect x="210" y="210" width="160" height="74" rx="9" fill="#16302a" stroke="#3FB68B"/>
+          <text x="224" y="236" fill="#dce6f2" font-size="12" font-weight="600">9 · Trace + learn</text>
+          <text x="224" y="255" fill="#9fb0c4" font-size="10">every action logged;</text>
+          <text x="224" y="269" fill="#9fb0c4" font-size="10">overrides → GEPA</text>
+        </g>
+
+        <!-- arrows row 1 -->
+        <path d="M174,107 H210" stroke="#4FC3DC" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+        <path d="M370,107 H406" stroke="#4FC3DC" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+        <path d="M566,107 H602" stroke="#4FC3DC" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+        <path d="M762,107 H798" stroke="#4FC3DC" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+        <path d="M958,107 H1008" stroke="#4FC3DC" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+        <!-- gate down to row 2 -->
+        <path d="M1058,144 V247 H958" stroke="#F2A93B" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+        <!-- arrows row 2 (right to left) -->
+        <path d="M798,247 H762" stroke="#4FC3DC" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+        <path d="M602,247 H566" stroke="#4FC3DC" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+        <path d="M406,247 H370" stroke="#4FC3DC" stroke-width="1.6" fill="none" marker-end="url(#a2)"/>
+
+        <!-- note -->
+        <rect x="24" y="330" width="1112" height="74" rx="9" fill="#13251f" stroke="rgba(63,182,139,.35)"/>
+        <text x="44" y="358" fill="#3FB68B" font-size="11" font-weight="600">GATE RULE</text>
+        <text x="44" y="380" fill="#cdd9e8" font-size="12">Steps 6–8 (any write to a real system) each re-enter a human gate. The user sees the exact payload, diff, and metadata in the Artifacts pane,</text>
+        <text x="44" y="397" fill="#cdd9e8" font-size="12">then approves or edits. Only an approved payload is pushed. Every approval and override is captured as SOX evidence and a learning trace.</text>
+      </svg>
+    </div>
+    <p class="figcap">FIG.02 — Worked request lifecycle · DSPy plans &amp; routes; Temporal runs each step durably; humans commit at the gates</p>
+  </div>
+</section>
+
+<!-- ============ 04 UI ============ -->
+<section id="ui" class="band">
+  <div class="wrap">
+    <div class="eyebrow">04 — The interface</div>
+    <h2 class="disp">Familiar as Claude, built for control</h2>
+    <p class="lead">The UI is <b>built from scratch on a permissive stack</b> (React/Next.js, MIT-licensed components) — Odysseus and Claude/Codex inform the look and interaction patterns, but no Odysseus code is used, so there's no AGPL obligation. The whole app sits inside a persistent shell — a slim top nav bar and a left icon sidebar (text on hover) — with everything below living in the main area. The default landing is a Claude-style chat-initiation page — one centered prompt, nothing else. Submitting a request opens its details page: metadata pinned at the top, and only <b>chat + dynamic plan</b> until the plan is approved. Once execution begins, the <b>artifacts</b> pane opens alongside them. The full working layout is three vertical columns split <b>30 / 20 / 50</b>, and every pane collapses. Navigation is icon-only with text popovers; no button clutter.</p>
+
+    <!-- APP SHELL -->
+    <h3 class="disp" style="color:#fff;margin:38px 0 14px">The app shell · top nav + left sidebar, main area inside</h3>
+    <div class="shell">
+      <div class="topnav">
+        <span class="brand"><i></i> Aegis</span>
+        <span class="nav-ico">
+          <span class="on" title="Dashboard">▦</span>
+          <span title="New request">＋</span>
+          <span title="Metrics">▲</span>
+        </span>
+        <span class="tn-right">
+          <span class="role">admin</span>
+          <span>search ⌘K</span>
+          <span class="avatar">JR</span>
+        </span>
+      </div>
+      <div class="shell-body">
+        <div class="sidebar">
+          <span class="s-ico on">▦<span class="pop">Dashboard</span></span>
+          <span class="s-ico">＋<span class="pop">New request</span></span>
+          <span class="s-ico">▤<span class="pop">Requests</span></span>
+          <span class="s-ico">▲<span class="pop">Metrics</span></span>
+          <span class="s-sep"></span>
+          <span class="s-ico">◳<span class="pop">Agent registry</span></span>
+          <span class="s-ico">⚙<span class="pop">Settings</span></span>
+          <span class="s-spacer"></span>
+          <span class="s-ico">?<span class="pop">Help</span></span>
+        </div>
+        <div class="shell-main">
+          <div class="shell-note">▼ MAIN AREA — the landing, request details, metrics &amp; settings all render here</div>
+          <div class="chatinit" style="padding:40px 24px">
+            <div class="ci-in">
+              <h4>What would you like to get done?</h4>
+              <p class="cisub">Describe a workflow in plain language, or attach a document to start from.</p>
+              <div class="ci-input">
+                <span class="clip">📎</span>
+                <span class="ph2">e.g. “Onboard the new vendor Acme Corp from this W-9.”</span>
+                <span class="send">↑</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="legend" style="margin-top:18px">
+      <span><i style="background:var(--ink-3);border:1px solid var(--line)"></i>Top nav: brand · views · role · search · account</span>
+      <span><i style="background:var(--ink-2);border:1px solid var(--line)"></i>Sidebar: icon-only, label on hover</span>
+      <span><i style="background:#13283f;border:1px solid #4FC3DC"></i>Sidebar items vary by RBAC (registry &amp; settings = admin)</span>
+    </div>
+    <p class="figcap" style="margin-top:14px">FIG.03 — Every screen below (States 1–3, dashboard, metrics, settings) renders inside this shell's main area.</p>
+
+    <!-- progressive state flow -->
+    <div class="stateflow">
+      <div class="sf"><div class="sfn">STATE 1</div><h5>Chat initiation</h5><p>Centered prompt, like opening Claude. The user states a goal or attaches a document.</p></div>
+      <div class="arr">→</div>
+      <div class="sf"><div class="sfn">STATE 2</div><h5>Plan building</h5><p>Request details page: metadata bar on top, chat + dynamic plan only. No artifacts yet.</p></div>
+      <div class="arr">→</div>
+      <div class="sf"><div class="sfn">STATE 3</div><h5>Execution</h5><p>Plan approved → artifacts pane opens, showing the selected step (defaults to step 1).</p></div>
+    </div>
+
+    <!-- STATE 1: chat-init landing -->
+    <h3 class="disp" style="color:#fff;margin:40px 0 14px">State 1 · Default landing — chat initiation <span style="color:var(--txt-faint);font-size:13px;font-weight:400">(main area, shown without the shell from here on)</span></h3>
+    <div class="chatinit">
+      <div class="ci-in">
+        <h4>What would you like to get done?</h4>
+        <p class="cisub">Describe a workflow in plain language, or attach a document to start from.</p>
+        <div class="ci-input">
+          <span class="clip">📎</span>
+          <span class="ph2">e.g. “Onboard the new vendor Acme Corp from this W-9.”</span>
+          <span class="send">↑</span>
+        </div>
+        <div class="ci-chips">
+          <span>Recent: Q3 access review</span>
+          <span>Recent: Refund batch #4471</span>
+          <span>View all requests →</span>
+        </div>
+      </div>
+    </div>
+    <p class="figcap" style="margin-top:14px">The dashboard of past &amp; current requests is one click away — the landing itself stays a single clean prompt.</p>
+
+    <!-- STATE 2: plan building, two panes -->
+    <h3 class="disp" style="color:#fff;margin:42px 0 14px">State 2 · Request details — building the plan (chat + plan only)</h3>
+    <div class="reqbar">
+      <span class="rtitle">Onboard vendor — Acme Corp.</span>
+      <span class="meta"><span class="k">REQ</span><span class="v">#A-2291</span></span>
+      <span class="meta"><span class="k">OWNER</span><span class="v">j.rivera</span></span>
+      <span class="meta"><span class="k">SYSTEM</span><span class="v">ERP · Vendors</span></span>
+      <span class="meta"><span class="k">OPENED</span><span class="v">14 Jun · 09:12</span></span>
+      <span class="stat">Plan · awaiting approval</span>
+    </div>
+    <div class="panes twocol attached">
+      <div class="pane">
+        <div class="ph"><span>Chat</span><span class="collapse">‹</span></div>
+        <div class="bubble me">Onboard vendor Acme Corp from this W-9.</div>
+        <div class="bubble">I've drafted a 6-step plan from the document. Review and edit any step in the plan pane, then approve to start.</div>
+        <div class="bubble me">Add a step to notify procurement when it's done.</div>
+        <div class="bubble">Added as step 6. Approve when you're ready.</div>
+      </div>
+      <div class="pane">
+        <div class="ph"><span>Dynamic plan · editable</span><span class="collapse">‹</span></div>
+        <div class="step wait"><span class="dot">1</span><div>Pull vendor context &amp; policy</div></div>
+        <div class="step wait"><span class="dot">2</span><div>Extract W-9 fields (Hyper-Extract)</div></div>
+        <div class="step wait"><span class="dot">3</span><div>Draft vendor record</div></div>
+        <div class="step wait"><span class="dot">4</span><div>Verify &amp; write to ERP <em style="color:#F2A93B">· gated</em></div></div>
+        <div class="step wait"><span class="dot">5</span><div>Generate vendor agreement PDF</div></div>
+        <div class="step wait"><span class="dot">6</span><div>Notify procurement</div></div>
+        <div class="gate" style="margin-top:12px">
+          <button type="button">Edit plan</button>
+          <button type="button" class="go">Approve &amp; start</button>
+        </div>
+      </div>
+    </div>
+    <p class="figcap" style="margin-top:14px">Until the plan is approved, the artifacts column stays closed — the user focuses on shaping the plan.</p>
+
+    <!-- STATE 3: execution, three panes 30/20/50, one collapsed to show rail -->
+    <h3 class="disp" style="color:#fff;margin:42px 0 14px">State 3 · Execution — artifacts pane opens · 30 / 20 / 50</h3>
+    <div class="reqbar">
+      <span class="rtitle">Onboard vendor — Acme Corp.</span>
+      <span class="meta"><span class="k">REQ</span><span class="v">#A-2291</span></span>
+      <span class="meta"><span class="k">STEP</span><span class="v">4 of 6</span></span>
+      <span class="meta"><span class="k">AGENT</span><span class="v">Form-Filler v3</span></span>
+      <span class="stat exec">Executing · at gate</span>
+    </div>
+    <div class="panes attached">
+      <div class="pane">
+        <div class="ph"><span>Chat <b>30%</b></span><span class="collapse">‹</span></div>
+        <div class="bubble">Step 4 is ready: the vendor record is drafted. Selected step shown in artifacts — verify before I write to the ERP.</div>
+        <div class="bubble me">Fix payment terms to Net-30.</div>
+        <div class="bubble">Updated. Awaiting your approval at the gate.</div>
+      </div>
+      <div class="pane">
+        <div class="ph"><span>Dynamic plan <b>20%</b></span><span class="collapse">‹</span></div>
+        <div class="step done"><span class="dot">✓</span><div>Pull vendor context &amp; policy</div></div>
+        <div class="step done"><span class="dot">✓</span><div>Extract W-9 fields (Hyper-Extract)</div></div>
+        <div class="step done"><span class="dot">✓</span><div>Draft vendor record</div></div>
+        <div class="step active"><span class="dot">●</span><div>Verify &amp; write to ERP <em style="color:#F2A93B">· gated</em></div></div>
+        <div class="step wait"><span class="dot">5</span><div>Generate vendor agreement PDF</div></div>
+        <div class="step wait"><span class="dot">6</span><div>Notify procurement</div></div>
+      </div>
+      <div class="pane">
+        <div class="ph"><span>Artifacts <b>50% · step 4 selected</b></span><span class="collapse">‹</span></div>
+        <div class="artifact">
+          <div class="at"><span>vendor_record.draft</span><span>step 4</span></div>
+          <div class="row"><span>Legal name</span><b>Acme Corp.</b></div>
+          <div class="row"><span>Tax ID (SPI)</span><b>•• ••• 4821 🔒</b></div>
+          <div class="row"><span>Payment terms</span><b>Net-30 ✎</b></div>
+          <div class="row"><span>Target system</span><b>ERP · Vendors</b></div>
+          <div class="row"><span>Confidence</span><b>0.94</b></div>
+          <div class="row"><span>Source</span><b>W-9.pdf · p1</b></div>
+          <div class="gate">
+            <button type="button">Edit</button>
+            <button type="button" class="go">Approve &amp; push</button>
+          </div>
+        </div>
+        <div class="artifact">
+          <div class="at"><span>metadata</span><span>trace</span></div>
+          <div class="row"><span>Agent</span><b>Form-Filler v3</b></div>
+          <div class="row"><span>Tools used</span><b>nango.erp.write</b></div>
+          <div class="row"><span>Tokens</span><b>1,204 in / 318 out</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend" style="margin-top:24px">
+      <span><i style="background:#3FB68B"></i>Done</span>
+      <span><i style="background:#F2A93B"></i>At human gate</span>
+      <span><i style="background:#1C2E49;border:1px solid #4FC3DC"></i>Queued</span>
+      <span><i style="background:#13283f;border:1px solid #4FC3DC"></i>🔒 = redacted SPI, RBAC-gated</span>
+      <span><i style="background:var(--ink-2);border:1px solid var(--line)"></i>‹ = collapse any pane</span>
+    </div>
+
+    <div class="callout cyan" style="margin-top:24px">
+      <div class="ct">ℹ Pane behavior</div>
+      <p>Artifacts follows the plan: clicking any step loads that step's details; on entering execution it defaults to the first step. Each of the three panes collapses to a slim vertical rail (icon + rotated label) and re-opens on click, so a user can go full-width on chat while shaping the request, or full-width on artifacts while verifying a payload.</p>
+    </div>
+
+    <div class="grid g3" style="margin-top:40px">
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">Dashboard view</h3>
+        <p style="color:#9fb0c4">One click from the landing: past &amp; current requests with status and metadata, plus a dedicated filter pane exposing every field — owner, system, status, date, agent, compliance flag.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">Metrics page</h3>
+        <p style="color:#9fb0c4">Three metric groups, all sourced from OTel/Prometheus + MLflow/Langfuse: <b>Agent quality</b> (success rate, DSPy score by version, override rate, rejection reasons, GEPA deltas); <b>Runtime</b> (tokens in/out, latency by model, tool-call counts &amp; failures, retries, SLA aging); <b>Compliance</b> (redactions by data class, access denials, approval turnaround, external writes by system, audit-export completeness). Every run is traceable by request, step, user, agent, tool, model, artifact, approval, target system, policy decision, and data class.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">Settings (admin)</h3>
+        <p style="color:#9fb0c4">Wire any LLM through the LiteLLM gateway (on-prem · domestic API · gated international), connect any Nango / CLI-Anything system, manage RBAC, redaction policy, and the form-based agent registry. Regular users only submit, edit, and delete their own requests.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 STACK ============ -->
+<section id="stack">
+  <div class="wrap">
+    <div class="eyebrow">05 — Component stack</div>
+    <h2 class="disp">Component stack, license posture &amp; procurement flags</h2>
+    <p class="lead">Self-hostable and permissive-first — but not uniformly OSI "open source," so each component's license posture is flagged. Each linked component was checked for availability and license shape; some are source-available or have separate enterprise tiers (noted), and license posture still requires legal/procurement confirmation where flagged. Everything runs in-VPC.</p>
+
+    <div style="overflow-x:auto;margin-top:30px">
+    <table class="stack-table">
+      <thead>
+        <tr><th>Component</th><th>Role in Aegis</th><th>Project</th><th>License</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="comp">Custom UI</td><td>Workspace shell <b>built from scratch</b> on a permissive stack (React/Next.js + MIT components) — Odysseus &amp; Claude/Codex inform UX patterns only, no Odysseus code used</td><td>in-house</td><td class="lic">MIT (own)</td><td class="verified">✓ no copyleft</td></tr>
+        <tr><td class="comp">Odysseus</td><td>Design / UX <em>reference only</em> — 3-pane layout, chat-first flow, icon-rail navigation. Not a dependency.</td><td><a href="https://github.com/pewdiepie-archdaemon/odysseus">pewdiepie-archdaemon/odysseus</a></td><td class="lic">AGPL-3.0</td><td class="verified">✓ reference</td></tr>
+        <tr><td class="comp">DSPy</td><td>Compiles each Markdown agent into a typed, optimizable program with signatures &amp; tools</td><td><a href="https://github.com/stanfordnlp/dspy">stanfordnlp/dspy</a></td><td class="lic">MIT</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">GEPA</td><td>Reflective prompt/skill evolution from traces &amp; overrides — no GPU training. <b>Primary optimizer</b> (MIPROv2 secondary)</td><td>via <a href="https://github.com/NousResearch/hermes-agent-self-evolution">hermes-agent-self-evolution</a></td><td class="lic">confirm *</td><td class="sub-note">⚠ confirm license</td></tr>
+        <tr><td class="comp">Hermes Agent</td><td>Reference pattern for self-evolving orchestrator/sub-agent loop &amp; skill structure</td><td><a href="https://github.com/NousResearch/hermes-agent-self-evolution">NousResearch</a></td><td class="lic">MIT</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">Nango</td><td>Self-hosted integration fabric — managed OAuth + proxy for 800+ systems, MCP-exposed</td><td><a href="https://github.com/NangoHQ/nango">NangoHQ/nango</a></td><td class="lic">Elastic v2 *</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">CLI-Anything</td><td>Fallback: generates agent-native CLIs for systems without a usable API</td><td><a href="https://github.com/HKUDS/CLI-Anything">HKUDS/CLI-Anything</a></td><td class="lic">open source</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">Mem0</td><td>Hot-path working memory — per-user/agent preferences &amp; facts, low-latency recall; self-hosted, local LLM via LiteLLM</td><td><a href="https://github.com/mem0ai/mem0">mem0ai/mem0</a></td><td class="lic">Apache 2.0</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">Graphiti</td><td>Durable temporal knowledge graph — entities, relations, <b>bi-temporal provenance</b> (audit-grade); on Neo4j / FalkorDB</td><td><a href="https://github.com/getzep/graphiti">getzep/graphiti</a></td><td class="lic">Apache 2.0</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">TurboVec</td><td>Action-trace store &amp; RAG index — local, SIMD, 8× compression, air-gap capable</td><td><a href="https://github.com/RyanCodrai/turbovec">RyanCodrai/turbovec</a></td><td class="lic">MIT</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">Hyper-Extract</td><td>Primary doc → structured knowledge (typed fields, citations, knowledge graph) for attachments used as context/filters</td><td><a href="https://github.com/yifanfeng97/Hyper-Extract">yifanfeng97/Hyper-Extract</a></td><td class="lic">unconfirmed *</td><td class="sub-note">⚠ confirm license</td></tr>
+        <tr><td class="comp">MonkeyOCR + MegaParse-style</td><td>Optional 2nd doc path — any-format → PDF → layout blocks for citations (local FastAPI, vLLM backend, Gemma); strong on scanned/complex layouts &amp; tables</td><td><a href="https://github.com/Yuliang-Liu/MonkeyOCR">Yuliang-Liu/MonkeyOCR</a></td><td class="lic">open source</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">Temporal</td><td>Durable execution engine — runs each plan as a workflow; activities = sub-agent/tool calls with auto-retry; human gates = signal-waits (pause for hours/days); full execution visibility</td><td><a href="https://github.com/temporalio/temporal">temporalio/temporal</a></td><td class="lic">MIT</td><td class="verified">✓ verified</td></tr>
+        <tr><td class="comp">Dynamic Workflows</td><td>Orchestration <em>pattern</em> reference only (plan-as-code, fan-out, verify-before-report) — not a runtime; Temporal is the actual engine</td><td><a href="https://code.claude.com/docs/en/workflows">Claude Code docs</a></td><td class="lic">pattern</td><td class="verified">✓ reference</td></tr>
+        <tr><td class="comp">LiteLLM</td><td>Unified LLM gateway — one API across providers; enforces on-prem / approved-region routing by data class</td><td>BerriAI/litellm</td><td class="lic">MIT core *</td><td class="sub-note">⚠ enterprise dir separate</td></tr>
+        <tr><td class="comp">vLLM / Ollama</td><td>On-prem model serving (local-first, air-gap-capable). Domestic APIs (OpenAI/Azure/Bedrock/Anthropic) optional; international gated</td><td>vllm-project · ollama</td><td class="lic">Apache / MIT</td><td class="verified">✓ standard</td></tr>
+        <tr><td class="comp">Open Policy Agent</td><td>Policy decisions — per-step guards by role, data class, system; redaction policy</td><td>open-policy-agent/opa</td><td class="lic">Apache 2.0</td><td class="verified">✓ standard</td></tr>
+        <tr><td class="comp">OpenFGA</td><td>Object-level authorization (Google-Zanzibar style) — "can this user touch <em>this</em> record"; pairs with OPA's policy layer</td><td>openfga/openfga</td><td class="lic">Apache 2.0</td><td class="verified">✓ standard</td></tr>
+        <tr><td class="comp">Keycloak</td><td>SSO / IdP federation, MFA, session control, service-account isolation</td><td>keycloak/keycloak</td><td class="lic">Apache 2.0</td><td class="verified">✓ standard</td></tr>
+        <tr><td class="comp">OpenBao</td><td>Secrets vault (OSI fork of Vault) — short-lived, per-request credentials; no shared long-lived secrets in runtime</td><td>openbao/openbao</td><td class="lic">MPL 2.0</td><td class="verified">✓ standard</td></tr>
+        <tr><td class="comp">SeaweedFS / S3</td><td>Object store for artifacts &amp; attachments — retention &amp; legal-hold support</td><td>seaweedfs/seaweedfs</td><td class="lic">Apache 2.0</td><td class="verified">✓ standard</td></tr>
+        <tr><td class="comp">Presidio</td><td>PII / SPI detection &amp; redaction engine (HIPAA / GDPR / CCPA)</td><td>microsoft/presidio</td><td class="lic">MIT</td><td class="verified">✓ standard</td></tr>
+        <tr><td class="comp">OTel + Prometheus</td><td>Infra observability — spans for every request/step/tool/model call; metrics &amp; SLA aging</td><td>open-telemetry · prometheus</td><td class="lic">Apache 2.0</td><td class="verified">✓ standard</td></tr>
+        <tr><td class="comp">MLflow + Langfuse</td><td>DSPy/LLM tracing &amp; eval — tokens, tool calls, per-agent stats, prompt/version deltas (Langfuse pending license review)</td><td>mlflow/mlflow · langfuse/langfuse</td><td class="lic">Apache / MIT</td><td class="verified">✓ standard</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="callout">
+      <div class="ct">⚠ Licensing flags — one to clear, one resolved</div>
+      <p><b>1 · Nango is Elastic License v2</b> (source-available, not OSI). Internal self-host is permitted; ELv2 only forbids offering it as a managed service to third parties and circumventing license keys — none of which apply here. Ratify as an internal-use exception, or swap for a custom MCP fabric.</p>
+      <p style="margin-top:10px"><b>2 · Odysseus is AGPL-3.0</b> (relicensed from MIT on Jun 13, 2026). <b>Resolved:</b> rather than fork it and inherit AGPL's network-copyleft, the UI is built fresh on a permissive stack with Odysseus used only as a design reference — so no copyleft obligation attaches to the platform. No legal action needed.</p>
+      <p style="margin-top:10px"><b>3 · License posture to confirm in procurement:</b> LiteLLM is MIT at the core but ships a separately-licensed <span class="mono">enterprise/</span> directory (avoid or license it); Hyper-Extract and the hermes/GEPA reference repo returned no clearly-detected SPDX license on inspection — confirm or pin a known-good fork before committing. None blocks the design; all are procurement line-items, not architecture risks.</p>
+    </div>
+    <div class="callout cyan">
+      <div class="ct">ℹ Memory is a layered stack, not one box</div>
+      <p>Memory is a layered stack, each layer Apache-2.0 and self-hostable in-VPC with local models via LiteLLM: <b>Mem0</b> for fast hot-path working memory (preferences, facts), <b>Graphiti</b> for the durable temporal knowledge graph whose <b>bi-temporal provenance</b> (valid-from/valid-until on every fact) maps directly onto SOX audit and "who knew what, when," and <b>TurboVec</b> for raw action traces and RAG. One hardening note carried into P3: Mem0's self-hosted server ships with no auth and open CORS, so it sits behind the platform's reverse proxy, bound to localhost, never network-exposed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 TECHNICAL APPENDIX ============ -->
+<section id="appendix" class="band">
+  <div class="wrap">
+    <div class="eyebrow">06 — Technical appendix</div>
+    <h2 class="disp">Deep build spec</h2>
+    <p class="lead">The detail an architect needs to start: the agent registry contract, the Markdown→DSPy compile path, the self-evolution loop, the integration layer, and the compliance controls.</p>
+  </div>
+
+  <div class="wrap" style="margin-top:30px">
+    <div class="grid g2">
+      <!-- A: registry -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">A · Agent registry contract</h3>
+        <p style="color:#9fb0c4">Each agent is one Markdown file with YAML front-matter the platform parses. Admins author via the <b>form-based editor</b>, which writes this file; the <span class="mono">.md</span> stays the version-controlled source of truth.</p>
+        <pre class="mono" style="background:#0E1726;border:1px solid var(--line);border-radius:9px;padding:14px;font-size:11.5px;color:#bccadb;overflow-x:auto;margin-top:12px;line-height:1.55">---
+name: form-filler
+role: "Prepare structured records from context"
+inputs:  [intent, context, attachments]
+outputs: [draft_record, confidence, sources]
+tools:   [nango.proxy, mem0.search]
+skills:  [hyper-extract, docx]
+optimizer: gepa          # evolves this agent
+gate: human_validate     # may graduate if non-destructive
+rbac:  {reveal_pii: ["vendor_admin"]}
+---
+## When to use
+Use when a step needs a system record drafted
+from documents or chat context…
+
+## Output rules
+Never invent a Tax ID. Mark low-confidence
+fields for human review…</pre>
+        <p style="color:#9fb0c4;font-size:13.5px;margin-top:12px">The registry is a versioned Git-style repo:</p>
+        <pre class="mono" style="background:#0E1726;border:1px solid var(--line);border-radius:9px;padding:14px;font-size:11px;color:#bccadb;overflow-x:auto;margin-top:6px;line-height:1.5">agent-registry/
+  orchestrator.md
+  agents/      form-filler.md · crm-update.md
+               document-intake.md · approver.md
+  policies/    data-classification.md
+               approval-rules.md
+  evals/       form-filler-cases.jsonl
+               crm-update-cases.jsonl</pre>
+      </div>
+
+      <!-- B: compile path -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">B · Markdown → DSPy compile path</h3>
+        <p style="color:#9fb0c4">At load, a registry loader turns each file into a live DSPy module. The prose becomes the instruction; front-matter becomes the signature, tool bindings, and optimizer hook.</p>
+        <ol style="color:#9fb0c4;font-size:13.5px;padding-left:18px;line-height:1.8">
+          <li>Parse front-matter → build a <span class="mono">dspy.Signature</span> from <span class="mono">inputs/outputs</span>.</li>
+          <li>Wrap as <span class="mono">dspy.Module</span> (ReAct/Predict) with declared tools bound through the MCP tool bus.</li>
+          <li>Attach the GEPA optimizer + the agent's golden eval set.</li>
+          <li>Register under its <span class="mono">name</span> so the orchestrator can route to it.</li>
+          <li>Hot-reload on file change — editing the <span class="mono">.md</span> redeploys the agent.</li>
+        </ol>
+        <div class="callout cyan" style="margin:14px 0 0">
+          <p style="font-size:13px">The <b>form-based editor is the primary authoring surface</b>; the Markdown/YAML is the versioned source artifact behind it, and production promotion happens only through review (never by hand-editing live). Form-first authorship + optimizing DSPy programs, both true at once.</p>
+        </div>
+      </div>
+
+      <!-- C: orchestrator -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">C · Orchestrator, plan &amp; execution engine</h3>
+        <p style="color:#9fb0c4"><b>DSPy decides, Temporal executes.</b> The orchestrator (a DSPy program) reads intent + per-user context from the memory stack (Mem0 hot facts + Graphiti's temporal graph) and emits the plan as a typed step graph (JSON), which the user edits and approves.</p>
+        <p style="color:#9fb0c4;font-size:13.5px">On approval, the plan is compiled into a <b>Temporal workflow</b>. Each step runs as a Temporal <span class="mono">activity</span> — usually wrapping a DSPy sub-agent or a Nango/CLI tool call — with automatic retries and timeouts. Each <b>human gate is a Temporal signal-wait</b>: the workflow durably pauses (hours or days) until the user approves or edits, then resumes exactly where it left off. State is checkpointed at every step, so a crash never loses progress, and every execution is independently queryable for audit. The "Claude dynamic workflows" idea survives only as the <em>pattern</em> (plan-as-code, fan-out, verify-before-report) — Temporal is the runtime.</p>
+        <p style="color:#9fb0c4;font-size:13.5px">The plan is rendered editable in the middle pane. User edits mutate the graph before execution. Each node names a sub-agent, its inputs, its target system, and whether it's gated (writes always are). Each step is a typed contract:</p>
+        <pre class="mono" style="background:#0E1726;border:1px solid var(--line);border-radius:9px;padding:14px;font-size:11px;color:#bccadb;overflow-x:auto;margin-top:8px;line-height:1.5">{
+  "step_id": "wf_001.step_003",
+  "title": "Prepare Salesforce account update",
+  "status": "awaiting_user_validation",
+  "assigned_agent": "crm-update-agent@2.1.0",
+  "required_inputs": ["account_id", "validated_address",
+                      "source_document_ids"],
+  "systems": ["salesforce"],
+  "data_classes": ["PII"],
+  "action_class": "modify",        // → permanently gated
+  "gate": "maker_checker"
+}</pre>
+      </div>
+
+      <!-- D: evolution -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">D · Self-evolution loop (GEPA)</h3>
+        <p style="color:#9fb0c4">When a user overrides a field or decision at a gate, the diff + surrounding trace is written to TurboVec and tagged as a failure signal.</p>
+        <ol style="color:#9fb0c4;font-size:13.5px;padding-left:18px;line-height:1.8">
+          <li>Nightly job builds an eval set from prod traces + overrides for each agent.</li>
+          <li>GEPA reads <em>why</em> it failed and mutates the agent's instruction/skill text.</li>
+          <li>Candidates run against golden + regression evals (guardrails block bad mutations).</li>
+          <li>Best valid variant opens a <b>PR against the registry</b> with before/after metrics.</li>
+          <li>SME/Product Ops validate; AI Ops promotes with Compliance co-sign — evolution never auto-ships unreviewed.</li>
+        </ol>
+        <div class="callout cyan" style="margin:12px 0 0"><p style="font-size:13px">The same signal feeds the <b>auto-commit graduation engine</b> (see §07.6): clean streaks on non-destructive steps can promote them to unattended; any override demotes them back.</p></div>
+      </div>
+
+      <!-- E: integration -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">E · Integration fabric &amp; tool broker</h3>
+        <p style="color:#9fb0c4"><b>Brokered, not direct.</b> Agents never hold raw credentials or arbitrary shell access. They call <b>brokered capabilities</b> — each one policy-checked, logged, and scoped to the current request. <b>MCP servers are the default tool standard</b>; CLI-Anything is the selective fallback where MCP coverage is weak.</p>
+        <p style="color:#9fb0c4;font-size:13.5px"><b>Nango (self-hosted):</b> managed OAuth, token refresh, proxy for 800+ APIs, each action exposed over MCP as a typed tool. App data stores Nango <em>connection IDs</em>, never raw tokens. Each enterprise system gets a <b>named service identity</b> (its own ID, scopes, approval policy, audit trail) — no shared human credentials, no blanket super-admin.</p>
+        <p style="color:#9fb0c4;font-size:13.5px"><b>CLI-Anything (sandboxed):</b> runs in short-lived, network-scoped containers with explicit capability manifests, command allowlists, JSON output, and per-request credentials. Configured from admin settings; new connections surface as tools automatically.</p>
+      </div>
+
+      <!-- F: compliance -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">F · Compliance &amp; security controls</h3>
+        <div class="callout" style="margin:0 0 12px"><p style="font-size:13px"><b>High-water-mark baseline.</b> Rather than per-regime toggles, the system defaults to the <b>strictest control across SOX, HIPAA, GDPR and CCPA</b> as a single unified baseline — every workflow inherits it. A regime that asks for less is automatically satisfied; nothing has to be relaxed to the weakest common denominator. Looser settings, if ever needed, are an explicit, audited exception — never the default.</p></div>
+        <ul style="color:#9fb0c4;font-size:13.5px;padding-left:18px;line-height:1.8">
+          <li><b>Redaction by default:</b> Presidio detects PII/SPI on ingest; values are tokenized. Reveal only for an RBAC-approved user on a specific gated step.</li>
+          <li><b>SOX evidence:</b> every plan, approval, override, and push is hash-chained into an append-only (WORM) audit log — who, what, when, before/after.</li>
+          <li><b>Two-layer authorization:</b> OPA decides <em>policy</em> ("is this action allowed for this role/data-class/system"); <b>OpenFGA</b> decides <em>object-level</em> access ("can this user touch <em>this</em> specific record").</li>
+          <li><b>Approval primitives:</b> the approval engine classifies every action as <b>safe / review-required / blocked</b>, enforces <b>maker-checker</b> (dual control) on sensitive writes, and supports audited <b>break-glass</b> for emergencies.</li>
+          <li><b>Secrets (OpenBao):</b> short-lived, per-request credentials issued from the vault — no shared long-lived integration secrets in the agent runtime, never in agent context.</li>
+          <li><b>Perimeter:</b> deploy in-VPC with <b>deny-by-default egress</b> and <b>mTLS between services</b>; local models keep data inside; air-gap-capable.</li>
+        </ul>
+        <div class="callout cyan" style="margin:12px 0 0"><p style="font-size:13px"><b>Not legal advice.</b> This architecture is designed to <em>support</em> SOX, HIPAA, CCPA/CPRA and GDPR evidence collection and to align with the <b>NIST AI RMF</b> and <b>NIST SP 800-53</b> control families — but real attestation requires counsel, security review, and audit. The platform produces evidence; it does not self-certify.</p></div>
+
+        <p style="color:#9fb0c4;margin-top:14px"><b style="color:#fff">Per-regulation focus.</b> The high-water-mark baseline is implemented as concrete controls per regime:</p>
+        <div class="rbac-grid" style="margin-top:6px">
+          <div class="hd">Regime</div><div class="hd">Key controls the platform provides</div>
+          <div><b style="color:#dce6f2">SOX</b></div><div style="color:#9fb0c4">segregation of duties, dual approval for financial-impacting actions, immutable audit trail per state transition, versioned policy/prompt history, rollback records</div>
+          <div><b style="color:#dce6f2">HIPAA</b></div><div style="color:#9fb0c4">minimum-necessary access, field-level masking/de-identification, PHI prompt &amp; trace minimization, encryption, workforce access logs</div>
+          <div><b style="color:#dce6f2">CCPA/CPRA</b></div><div style="color:#9fb0c4">access / delete / correct workflows, opt-out &amp; sensitive-data limitation, retention &amp; purpose mapping</div>
+          <div><b style="color:#dce6f2">GDPR</b></div><div style="color:#9fb0c4">lawful basis, data minimization, purpose limitation, data-subject rights, privacy by design, cross-border transfer controls</div>
+        </div>
+
+        <p style="color:#9fb0c4;margin-top:14px"><b style="color:#fff">Retention matrix.</b> Not one schedule — each data type ages differently: traces, prompts, attachments, workflow metadata, and audit exports each carry their own retention &amp; legal-hold policy. Memory hot-tier is 90 days then compressed; the WORM audit log and Graphiti bi-temporal history persist for the full statutory period.</p>
+      </div>
+    </div>
+
+    <div class="wrap" style="padding:0;margin-top:24px">
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">G · Data model (core tables)</h3>
+        <pre class="mono" style="background:#0E1726;border:1px solid var(--line);border-radius:9px;padding:14px;font-size:11.5px;color:#bccadb;overflow-x:auto;margin-top:6px;line-height:1.6">requests(id, tenant_id, user_id, title, status, created_at) -- dashboard rows
+plans(id, request_id, graph_json, version, edited_by)       -- editable step graph
+steps(id, plan_id, agent, target_system, gate, state,
+      temporal_workflow_id, activity_id)                    -- execution units (durable)
+gate_policy(step_type, action_class, gate_state, streak,
+            threshold, window_days, cosign_by)               -- auto-commit graduation
+artifacts(id, step_id, type, payload_ref, metadata_json)    -- shown in pane 3
+approvals(id, step_id, user_id, decision, diff_json, ts)    -- SOX evidence
+traces(id, agent, tokens_in, tokens_out, tools[], ts)  →    -- TurboVec + MLflow
+overrides(id, step_id, field, old, new, ts) ───────────→    -- GEPA + demotion signal
+audit_log(seq, prev_hash, hash, actor, action, payload)     -- WORM, append-only
+rbac(role, permission, data_class, system)                  -- OPA inputs
+memory(id, scope, scope_id, content, tier, created_at,
+       compress_after, status)                              -- user/workflow/dept · 90-day
+agent_versions(id, name, version, diff, author_role,
+       validated_by, promoted_by, cosign_by, status)        -- code-like change review</pre>
+      </div>
+    </div>
+
+    <div class="wrap" style="padding:0;margin-top:24px">
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">H · Layered memory architecture</h3>
+        <p style="color:#9fb0c4">Three stores, each with a distinct job, all Apache/MIT and self-hosted in-VPC. The orchestrator and sub-agents read a fused context and write to the appropriate tier — no single store carries everything.</p>
+        <div class="rbac-grid" style="margin-top:6px">
+          <div class="hd">Tier</div><div class="hd">Job</div><div class="hd">Written when</div>
+          <div><b style="color:#dce6f2">Mem0</b> · hot</div><div style="color:#9fb0c4">Per-user/agent prefs &amp; salient facts; low-latency recall on every turn</div><div style="color:#9fb0c4">each turn (fast extract)</div>
+          <div><b style="color:#dce6f2">Graphiti</b> · durable</div><div style="color:#9fb0c4">Temporal knowledge graph: entities, relations, bi-temporal provenance &amp; validity windows</div><div style="color:#9fb0c4">batched at step / request close</div>
+          <div><b style="color:#dce6f2">TurboVec</b> · traces</div><div style="color:#9fb0c4">Raw action traces &amp; document RAG index; replay &amp; GEPA eval source</div><div style="color:#9fb0c4">every action</div>
+        </div>
+
+        <p style="color:#9fb0c4;margin-top:16px"><b style="color:#fff">Scope &amp; retention.</b> Memory is namespaced at three levels with policy separation, so context is shared only where it should be:</p>
+        <div class="rbac-grid" style="margin-top:6px">
+          <div class="hd">Scope</div><div class="hd">Holds</div><div class="hd">Read access</div>
+          <div><b style="color:#dce6f2">Per-user</b></div><div style="color:#9fb0c4">individual preferences, recent context, personal corrections</div><div style="color:#9fb0c4">that user only</div>
+          <div><b style="color:#dce6f2">Per-workflow</b></div><div style="color:#9fb0c4">facts &amp; entities specific to one workflow type (e.g. claims rules learned)</div><div style="color:#9fb0c4">agents on that workflow</div>
+          <div><b style="color:#dce6f2">Per-department</b></div><div style="color:#9fb0c4">shared institutional knowledge for a business unit</div><div style="color:#9fb0c4">dept members, RBAC-bound</div>
+        </div>
+        <div class="callout" style="margin:14px 0 0"><p style="font-size:13px"><b>90-day lifecycle.</b> Active ("hot") memory at every scope lives for 90 days. After that it is <b>compressed into a reference-only summary</b> — salient facts and graph relationships are retained for recall, raw turn-level detail is aged out. The bi-temporal Graphiti history and the WORM audit log are <em>not</em> subject to this compression — they persist for the full statutory retention period, so compression aids relevance without ever losing the audit trail.</p></div>
+
+        <div class="callout cyan" style="margin:14px 0 0"><p style="font-size:13px"><b>Why this matters for compliance:</b> Graphiti never deletes a contradicted fact — it closes its validity window and records the new one. That bi-temporal history <em>is</em> the "who knew what, when" trail SOX and audit ask for, sitting alongside the WORM log.</p></div>
+        <div class="callout" style="margin:12px 0 0"><p style="font-size:13px"><b>Staged, not all-at-once.</b> The full stack is the target, not the v1 footprint. <b>P0/P1:</b> Postgres state + WORM audit + a basic trace/RAG index (TurboVec). <b>P2/P3:</b> add Mem0 hot memory with scope controls. <b>P4:</b> add Graphiti once there's enough workflow volume for a temporal graph to earn its operational weight. This keeps early phases lean while preserving the audit trail from day one.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06.5 LAUNCH DECISIONS ============ -->
+<section id="decisions" class="band">
+  <div class="wrap">
+    <div class="eyebrow">07 — Launch decisions (locked)</div>
+    <h2 class="disp">Scope decisions that shape v1</h2>
+    <p class="lead">Six questions are now answered and drive the build. They define what ships first, how models are governed, how the platform authenticates to systems, and the rules under which an agent may eventually act without a human.</p>
+
+    <div class="grid g2" style="margin-top:34px">
+
+      <!-- 1 launch workflows -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">1 · Launch workflows</h3>
+        <div class="callout clin-badge" style="margin:0 0 12px;background:rgba(63,182,139,.1);border:1px solid rgba(63,182,139,.4);border-left:3px solid var(--green);border-radius:8px;padding:10px 14px"><p style="font-size:13px;color:#cfe8dd;margin:0"><b style="color:var(--green)">Recommended first pilot: Procurement / vendor onboarding.</b> Strong SOX value, structured and high-volume, and lower PHI/regulatory complexity than claims — the safest place to prove the platform before harder domains.</p></div>
+        <p style="color:#9fb0c4">Three vertical pilots, in recommended order:</p>
+        <ul style="color:#cdd9e8;font-size:13.5px;padding-left:18px;line-height:1.8">
+          <li><b>1 · Procurement</b> — distributor-style (McKesson): vendor onboarding, PO creation, three-way match, approval routing.</li>
+          <li><b>2 · Claims processing</b> — payer-style: intake → adjudication prep → flag exceptions → human approve → post.</li>
+          <li><b>3 · Digital ad campaign management</b> — agency-style (Dentsu): brief intake, campaign setup, budget/line-item prep, launch sign-off.</li>
+        </ul>
+        <div class="callout cyan" style="margin:12px 0 0"><p style="font-size:13px">Each pilot exercises a different mix of sub-agents (procurement = db+approver, claims = forms+reconcile, ads = doc+research), proving breadth across the sequence.</p></div>
+      </div>
+
+      <!-- 2 LLM governance -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">2 · Model governance — both, with a domestic gate</h3>
+        <p style="color:#9fb0c4">A unified LLM gateway (LiteLLM) fronts every provider so agents stay model-agnostic. Three tiers, set per workflow / data class in settings:</p>
+        <ul style="color:#cdd9e8;font-size:13.5px;padding-left:18px;line-height:1.8">
+          <li><b>On-prem</b> — vLLM · Ollama, fully in-VPC / air-gap-capable. Default for restricted data.</li>
+          <li><b>Approved-region API</b> — OpenAI · Azure · Bedrock · Anthropic, usable only where contractual, residency, retention, and training-exclusion terms (e.g. BAA/DPA) are in place for that vendor, tier, and region.</li>
+          <li><b>International</b> — Z.ai · Kimi · Qwen, <em style="color:#F2A93B">blocked by default</em>, usable only with explicit per-tenant approval and data-class restrictions.</li>
+        </ul>
+        <div class="callout" style="margin:12px 0 0"><p style="font-size:13px">The gateway enforces routing: a workflow tagged with PHI can be pinned to on-prem only; the policy engine refuses a downgrade to an unapproved provider.</p></div>
+      </div>
+
+      <!-- 3 systems -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">3 · Systems — full Nango catalog, agent as a real principal</h3>
+        <p style="color:#9fb0c4">No fixed mandatory list: the admin can configure <b>any of Nango's 800+ connectors</b> (plus CLI-Anything for the rest). The platform is treated as a <b>first-class service principal</b> — its own service account, identity, and least-privilege grants in each target system, not a borrowed human login.</p>
+        <p style="color:#9fb0c4;font-size:13.5px">Every action it takes is attributable to that principal in the target system's own logs, which mirrors the internal WORM audit and satisfies SOX segregation-of-duties review.</p>
+      </div>
+
+      <!-- 4 tenancy -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">4 · Tenancy — single-tenant internal (recommended)</h3>
+        <p style="color:#9fb0c4">v1 ships single-tenant inside one enterprise. Your instinct is right: it keeps context tight (per-user memory and traces stay scoped, no cross-tenant bloat), shrinks the compliance surface, and removes noisy-neighbour and data-isolation risk.</p>
+        <p style="color:#9fb0c4;font-size:13.5px"><b>Future-proofing without paying for it now:</b> carry a <span class="mono">tenant_id</span> on core tables and namespace memory/traces from day one, so multi-tenant is a later configuration step rather than a rewrite — but don't build the tenant control plane until there's a second tenant.</p>
+      </div>
+
+      <!-- 5 registry editor -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">5 · Registry editing — form-based</h3>
+        <p style="color:#9fb0c4">Admins use a <b>form-based registry editor</b>: fields for role, inputs/outputs, tools, skills, gate policy, and RBAC, plus a prose box for the "when to use / output rules" guidance. The form <b>writes the Markdown + YAML front-matter behind the scenes</b>, so the file stays the source of truth and version-controllable, but no one edits raw YAML.</p>
+        <p style="color:#9fb0c4;font-size:13.5px">A read-only "view source" toggle shows the generated <span class="mono">.md</span> for transparency and diffing on evolution PRs.</p>
+      </div>
+
+      <!-- 6 auto-commit -->
+      <div class="card" style="background:#2a2516;border-color:rgba(242,169,59,.4)">
+        <h3 class="disp" style="color:#F2A93B">6 · Auto-commit — earned, never for destructive actions</h3>
+        <p style="color:#cdb98c">Day one: <b>every step is human-gated.</b> Over time a step <b>graduates to auto-commit</b> only when it clears all of:</p>
+        <ul style="color:#e3d3b0;font-size:13.5px;padding-left:18px;line-height:1.8">
+          <li><b>Eligible actions:</b> only those that are <b>data/evidence-backed</b> and do <b>not change a policy or rule</b> — e.g. a record created from verified source documents, a status read, a notification. Judgment calls and anything that sets/alters policy stay gated.</li>
+          <li><b>Default threshold:</b> 25+ runs over 30 days with <b>zero overrides</b> on that step type — <em>admin-configurable per workflow</em>, with a <b>minimum sample size</b> per claim/data class so rare classes can't graduate on thin evidence.</li>
+          <li>The action is <b>non-destructive</b> (create / read / notify) and clears the policy engine for that data class and system.</li>
+          <li><b>Canary first:</b> a newly graduated step runs auto-commit on a small sampled % with shadow human review before going fully unattended.</li>
+        </ul>
+        <p style="color:#cdb98c;font-size:13.5px"><b>Hard rule:</b> any step that <b>deletes or modifies existing data</b> in a system of record stays human-gated <em>permanently</em> — it can never graduate. <b>Demotion triggers:</b> a single override, a downstream incident/defect traced to the step, or a policy change to its data class — any of these instantly reverts it to gated. Promotion is performed by <b>AI Operations</b> only, with a <b>Compliance co-sign</b> (see §07.7).</p>
+      </div>
+
+      <!-- 7 ownership & change review -->
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff">7 · Agent ownership &amp; change review</h3>
+        <p style="color:#9fb0c4">Every agent change — whether hand-authored in the form editor or GEPA-proposed — is <b>versioned and goes through a formal review workflow, exactly like code</b>: a diff, reviewers, an approval, then merge. Nothing reaches production by editing live.</p>
+        <p style="color:#9fb0c4;font-size:13.5px">A clear three-role split, enforced by RBAC:</p>
+        <ul style="color:#cdd9e8;font-size:13.5px;padding-left:18px;line-height:1.8">
+          <li><b>Business SME + Product Ops</b> — author and <b>validate</b> agent behavior (the domain truth + the quality bar).</li>
+          <li><b>AI Operations</b> — the <b>only</b> role that can <b>promote</b> a validated change (or a graduation) to production.</li>
+          <li><b>Compliance</b> — co-signs the promotion as the SOX segregation-of-duties gate.</li>
+        </ul>
+        <div class="callout cyan" style="margin:12px 0 0"><p style="font-size:13px">Authoring and validation are separated from promotion on purpose: the people who know the domain shape the agent, but a single accountable team (AI Ops) controls what actually ships — with compliance watching the gate.</p></div>
+      </div>
+
+    </div>
+
+    <div class="callout cyan" style="margin-top:24px">
+      <div class="ct">ℹ How #6 changes the evolution loop</div>
+      <p>The graduation engine reuses the same trace + override signal that feeds GEPA. A step's gate state (<span class="mono">gated → auto-eligible → auto-commit → demoted</span>) is itself policy-controlled, audit-logged, and admin-visible. Validation is done by Business SME + Product Ops; <b>only AI Operations promotes</b> a change or graduation, with a <b>Compliance co-sign</b> (§07.7) — distinct authoring, approval, and compliance roles, so no single team can move a step to unattended, and compliance can revoke any of them instantly.</p>
+    </div>
+  </div>
+</section>
+<section id="roadmap">
+  <div class="wrap">
+    <div class="eyebrow">08 — Build roadmap</div>
+    <h2 class="disp">Six phases to production</h2>
+    <p class="lead">Sequenced so a thin slice works end-to-end early, then breadth and compliance harden around it. Durations assume a small focused team and are directional, not commitments.</p>
+
+    <div style="margin-top:40px;max-width:860px">
+      <div class="phase">
+        <div class="marker"></div>
+        <div class="pnum">P0</div>
+        <div class="pbody">
+          <h4>Foundation &amp; spike</h4>
+          <div class="wk">~2–3 weeks</div>
+          <p>Scaffold the custom UI shell from scratch (React/Next.js, permissive components; Odysseus-inspired). Stand up the identity/authz/secrets substrate: Keycloak SSO, OPA + OpenFGA, OpenBao, Postgres, SeaweedFS/S3, OTel. Bring up the LiteLLM gateway with one on-prem model (vLLM/Ollama) + domestic-routing policy. Stand up Temporal (self-hosted, Postgres-backed). Prove the Markdown→DSPy loader with two agents. Bring up the memory stack (Mem0 + Graphiti on Neo4j/FalkorDB + TurboVec). <b>Decide the Nango ELv2 licensing question with legal.</b></p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="marker"></div>
+        <div class="pnum">P1</div>
+        <div class="pbody">
+          <h4>Orchestrator + plan + Temporal engine</h4>
+          <div class="wk">~4–5 weeks</div>
+          <p>Build the orchestrator DSPy program and the editable step-graph plan, and stand up Temporal as the durable execution engine — plan compiles to a workflow, steps become activities, the human gate is a signal-wait. Render the progressive UI: chat-init landing → request details (chat + plan) → execution with the artifacts pane (30/20/50, collapsible). The first launch workflow (claims processing) runs end-to-end, durably, with a single human gate.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="marker"></div>
+        <div class="pnum">P2</div>
+        <div class="pbody">
+          <h4>Sub-agents &amp; integration fabric</h4>
+          <div class="wk">~4–6 weeks</div>
+          <p>Ship the core sub-agent library (form, doc, db, approver, extractor), the <b>form-based registry editor</b>, and the <b>code-like change-review workflow</b> (versioned diffs, SME/Product Ops validate, AI Ops promote). Wire memory scope namespaces (user / workflow / dept) with the 90-day compress policy. Self-host Nango with the platform as its own service principal; add the settings page for LLMs &amp; systems; wire CLI-Anything fallback. Artifacts pane shows full per-step metadata.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="marker"></div>
+        <div class="pnum">P3</div>
+        <div class="pbody">
+          <h4>Compliance spine</h4>
+          <div class="wk">~4–5 weeks</div>
+          <p>Presidio redaction, OPA policy guards, RBAC (admin vs user), SSO/OIDC, WORM audit log, secrets vault. Make redaction default-on with RBAC reveal. This is the gate to any real data.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="marker"></div>
+        <div class="pnum">P4</div>
+        <div class="pbody">
+          <h4>Self-evolution &amp; metrics</h4>
+          <div class="wk">~3–4 weeks</div>
+          <p>GEPA loop from overrides + traces → versioned change PRs (SME/Product Ops validate, AI Ops promote, Compliance co-sign). <b>Auto-commit graduation engine</b> (evidence-backed non-policy-changing steps only, demote on override). Metrics page on MLflow tracing (tokens, tool calls, skills, per-agent DSPy stats). Document attach → Hyper-Extract into context.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="marker"></div>
+        <div class="pnum">P5</div>
+        <div class="pbody">
+          <h4>Hardening &amp; pilot</h4>
+          <div class="wk">~4+ weeks</div>
+          <p>Load &amp; concurrency hardening (memory stack — Mem0 auth/proxy, Graphiti ingest throughput), pen test, DR/backup, SOX evidence walkthrough with audit, then roll the three launch pilots (claims → procurement → ad campaigns) one at a time before broadening.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 RISKS / RBAC ============ -->
+<section id="risks" class="band">
+  <div class="wrap">
+    <div class="eyebrow">09 — Risks &amp; decisions</div>
+    <h2 class="disp">What to watch, and who can do what</h2>
+
+    <h3 class="disp" style="color:#fff;margin:30px 0 14px">RBAC at a glance</h3>
+    <div class="rbac-grid">
+      <div class="hd">Capability</div><div class="hd">Regular user</div><div class="hd">Admin</div>
+      <div>Submit / edit / delete <em>own</em> requests</div><div class="yes">✓</div><div class="yes">✓</div>
+      <div>Edit the dynamic plan before run</div><div class="yes">✓</div><div class="yes">✓</div>
+      <div>Approve / override at a gate</div><div class="yes">✓ (own)</div><div class="yes">✓</div>
+      <div>Reveal redacted PII / SPI</div><div class="cond">only if granted, per-step</div><div class="cond">policy-bound</div>
+      <div>Change LLM / system settings</div><div class="no">—</div><div class="yes">✓</div>
+      <div>Author / edit an agent (form-based)</div><div class="no">—</div><div class="cond">SME + Product Ops</div>
+      <div>Validate an agent change</div><div class="no">—</div><div class="cond">SME + Product Ops</div>
+      <div>Promote a change or graduation to prod</div><div class="no">—</div><div class="cond">AI Ops + Compliance co-sign</div>
+      <div>Approve a gated international LLM provider</div><div class="no">—</div><div class="cond">+ security sign-off</div>
+      <div>Manage RBAC &amp; redaction policy</div><div class="no">—</div><div class="yes">✓ admin</div>
+    </div>
+
+    <h3 class="disp" style="color:#fff;margin:40px 0 14px">Top risks &amp; how the design answers them</h3>
+    <div class="grid g2">
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Nango license (ELv2) <span style="color:var(--green);font-size:12px">· resolved</span></h3>
+        <p style="color:#9fb0c4">ELv2 only forbids reselling/hosting it for third parties, key-circumvention, and notice removal — none apply to internal self-host. <b>Decision:</b> ratified as an approved internal-use exception. Fallback if policy ever tightens: a custom OSI-licensed MCP fabric (loses prebuilt connectors).</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Odysseus AGPL-3.0 <span style="color:var(--green);font-size:12px">· resolved</span></h3>
+        <p style="color:#9fb0c4">Relicensed MIT→AGPL on Jun 13, 2026. <b>Decision:</b> build the UI from scratch on a permissive stack and use Odysseus as a design reference only — no Odysseus code, so no copyleft attaches. Trade-off: more UI build effort up front, full license freedom.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Graphiti ingest cost</h3>
+        <p style="color:#9fb0c4">Every episode ingested makes LLM calls and can be token-heavy. <b>Mitigation:</b> ingest to the temporal graph in batches (per step / per request close), keep Mem0 on the hot path, and point Graphiti's extractor at a cheap on-prem model.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Mem0 default exposure</h3>
+        <p style="color:#9fb0c4">Self-hosted Mem0 ships with no auth + open CORS. <b>Mitigation:</b> bind to localhost, place behind the platform reverse proxy with SSO, never expose its port to the network — folded into the P3 compliance spine.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Evolution drift</h3>
+        <p style="color:#9fb0c4">Self-improvement can "get weird." <b>Mitigation:</b> golden + regression evals as hard guardrails, and every mutation is a human-reviewed PR — never auto-shipped.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Over-automation</h3>
+        <p style="color:#9fb0c4">Auto-commit could overreach. <b>Mitigation:</b> destructive steps (delete/modify existing data) can <em>never</em> graduate; non-destructive steps only graduate after a clean streak and demote on any override — all admin-visible and revocable.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">International LLM exposure</h3>
+        <p style="color:#9fb0c4">Z.ai / Kimi / Qwen route data abroad. <b>Mitigation:</b> blocked by default; require explicit approval + security sign-off, restricted to non-sensitive data classes, and the gateway refuses any PHI/PII payload to them.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Service-principal blast radius</h3>
+        <p style="color:#9fb0c4">A real admin identity across many systems is powerful. <b>Mitigation:</b> least-privilege per connector, credentials in vault (never in context), scoped tokens, and full attribution in each target system's own logs mirrored to the WORM audit.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Temporal operational footprint</h3>
+        <p style="color:#9fb0c4">Adds a service to run (server + Postgres, optional Elasticsearch for visibility). <b>Mitigation:</b> worth it — durable gates/retries are very hard to hand-roll safely. Start with the single-binary dev server in P0, move to Docker/K8s with Postgres in P5; one shared cluster serves all workflows.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Doc extraction stays in-perimeter</h3>
+        <p style="color:#9fb0c4">Hyper-Extract defaults to OpenAI. <b>Mitigation:</b> point its base URL at a local LLM/embedding endpoint. For scanned or complex-layout docs, the optional MonkeyOCR + MegaParse-style path (local FastAPI on vLLM, Gemma) runs fully in-VPC and emits layout blocks for citations. No Docling.</p>
+      </div>
+      <div class="card" style="background:#15233A;border-color:var(--line)">
+        <h3 class="disp" style="color:#fff;font-size:17px">Compliance scope</h3>
+        <p style="color:#9fb0c4">SOX/HIPAA/GDPR/CCPA are program commitments, not a library. <b>Mitigation:</b> P3 builds the controls; real attestation needs your security/audit teams in the loop.</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:34px">
+      <div class="ct">Decisions resolved · one item remaining</div>
+      <p><b>Resolved:</b> &nbsp; <b>a ·</b> Nango ELv2 ratified for internal self-host (not for resale). &nbsp; <b>c ·</b> Business SME + Product Ops author/validate agents; <b>only AI Operations promotes</b> (with Compliance co-sign). All changes are versioned and reviewed like code. &nbsp; <b>d ·</b> Graduation threshold defaults to <b>25 clean runs over 30 days, zero overrides</b>, admin-configurable per workflow (non-destructive steps only). &nbsp; <span style="color:var(--amber)"><b>Still open — b ·</b></span> the exact first-touch systems for each pilot, which determines the initial connector set. &nbsp; <span style="color:var(--amber)"><b>e ·</b></span> pilot order — recommended <b>procurement first</b> (strong SOX value, less PHI complexity than claims), claims second, ad campaigns third.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>PROJECT AEGIS · BUILD PLAN v1.0</span>
+    <span>OPEN-SOURCE · IN-FIREWALL · HUMAN-VALIDATED</span>
+    <span>PLAN ONLY — NO CODE BUILT</span>
+  </div>
+</footer>
+
+</body>
+</html>
